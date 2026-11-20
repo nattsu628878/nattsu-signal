@@ -25,7 +25,7 @@ const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
       {link && <a class="external" href={link}>{linkLabel ?? 'Open'} <span aria-hidden="true">↗</span></a>}
     </header>
     <img src={imageSrc} alt={`${title}の画面`} lang="ja" width="1280" height="800" />
-    <div class="content" lang="ja"><Content /></div>
+    {entry.body?.trim() && <div class="content" lang="ja"><Content /></div>}
   </article>
 </OpusLayout>
 

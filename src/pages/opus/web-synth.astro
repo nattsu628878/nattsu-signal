@@ -1,12 +1,11 @@
 ---
 import { getEntry } from 'astro:content';
-import WebSynthFilter from '../../components/WebSynthFilter.astro';
 import OpusLayout from '../../layouts/OpusLayout.astro';
 
 const entry = await getEntry('opus', 'web-synth');
 if (!entry) throw new Error('Missing Web Synth Opus entry.');
 
-const { title, description, image, link, linkLabel } = entry.data;
+const { title, image, link, linkLabel } = entry.data;
 const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
 ---
 
@@ -15,21 +14,9 @@ const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
     <div class="hero-grid">
       <header>
         <h1>{title}</h1>
-        <p lang="ja">{description}</p>
         {link && <a class="try" href={link}>{linkLabel ?? 'Open'} <span aria-hidden="true">↗</span></a>}
       </header>
       <img src={imageSrc} width="1280" height="800" alt="モジュールとケーブルを並べたWeb Synthの画面" lang="ja" />
-    </div>
-    <WebSynthFilter />
-    <div class="guide" lang="ja">
-      <section>
-        <h2>ラックで音を組む</h2>
-        <p>Web Synthを開いたら、Oscを置き、その行にLPFを追加します。Freqを動かしながら、マスターをSpectrumに切り替えると、上の試聴と同じように高い倍音の変化を追えます。</p>
-      </section>
-      <section>
-        <h2>ケーブルで音を動かす</h2>
-        <p>LFOの出力をLPFのFreqにつなぐと、手で動かしたカットオフが周期的に揺れます。気に入った組み合わせはSaveでJSONに保存し、Openで読み込めます。</p>
-      </section>
     </div>
   </article>
 </OpusLayout>
@@ -39,12 +26,9 @@ const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
     padding-bottom: var(--space-8);
   }
 
-  .hero-grid, .guide {
+  .hero-grid {
     display: grid;
     gap: var(--space-6);
-  }
-
-  .hero-grid {
     align-items: center;
   }
 
@@ -54,14 +38,8 @@ const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
     line-height: 1.1;
   }
 
-  p {
-    max-width: 40ch;
-    line-height: 1.8;
-  }
-
   .try {
     display: inline-block;
-    margin-top: var(--space-4);
     padding: var(--space-2) var(--space-4);
     background: var(--accent-dark);
     color: var(--bg-secondary);
@@ -79,24 +57,9 @@ const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
     border: 1px solid var(--border-color);
   }
 
-  .guide {
-    margin-top: var(--space-8);
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--border-color);
-  }
-
-  h2 {
-    margin-bottom: var(--space-2);
-    font-size: 1.125rem;
-  }
-
   @media (min-width: 720px) {
     .hero-grid {
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    }
-
-    .guide {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>
