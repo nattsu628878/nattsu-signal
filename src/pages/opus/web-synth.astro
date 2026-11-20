@@ -1,5 +1,6 @@
 ---
 import { getEntry } from 'astro:content';
+import WebSynthFilter from '../../components/WebSynthFilter.astro';
 import OpusLayout from '../../layouts/OpusLayout.astro';
 
 const entry = await getEntry('opus', 'web-synth');
@@ -9,7 +10,7 @@ const { title, description, image, link, linkLabel } = entry.data;
 const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
 ---
 
-<OpusLayout title={title}>
+<OpusLayout title={title} id={entry.id}>
   <article class="container">
     <div class="hero-grid">
       <header>
@@ -19,14 +20,15 @@ const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
       </header>
       <img src={imageSrc} width="1280" height="800" alt="モジュールとケーブルを並べたWeb Synthの画面" lang="ja" />
     </div>
+    <WebSynthFilter />
     <div class="guide" lang="ja">
       <section>
-        <h2>音を組み立てる</h2>
-        <p>オシレーターにフィルターを足し、カットオフを動かすと、同じ音でも明るさが変わります。マスター画面を波形やスペクトラムに切り替えると、耳で聴いた変化を目でも追えます。</p>
+        <h2>ラックで音を組む</h2>
+        <p>Web Synthを開いたら、Oscを置き、その行にLPFを追加します。Freqを動かしながら、マスターをSpectrumに切り替えると、上の試聴と同じように高い倍音の変化を追えます。</p>
       </section>
       <section>
-        <h2>変化を繰り返す</h2>
-        <p>つまみを動かす代わりに、LFOをフィルターにつないで周期的に揺らせます。シーケンサーを使うと、同じフレーズを繰り返しながら音色を比べられます。</p>
+        <h2>ケーブルで音を動かす</h2>
+        <p>LFOの出力をLPFのFreqにつなぐと、手で動かしたカットオフが周期的に揺れます。気に入った組み合わせはSaveでJSONに保存し、Openで読み込めます。</p>
       </section>
     </div>
   </article>
