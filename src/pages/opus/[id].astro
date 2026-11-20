@@ -1,9 +1,10 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
 import OpusLayout from '../../layouts/OpusLayout.astro';
+import { getOpusEntries, opusImageSrc } from '../../lib/opus';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('opus', ({ data }) => !data.customPage);
+  const entries = await getOpusEntries(({ data }) => !data.customPage);
   return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
 }
 
@@ -12,19 +13,19 @@ interface Props {
 }
 
 const { entry } = Astro.props;
-const { title, description, image, link, linkLabel } = entry.data;
+const { title, description, image, imageAlt, link, linkLabel, draft } = entry.data;
 const { Content } = await render(entry);
-const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
+const imageSrc = opusImageSrc(image);
 ---
 
-<OpusLayout title={title} id={entry.id} compact>
+<OpusLayout title={title} id={entry.id} compact draft={draft}>
   <article class="container">
     <header>
       <h1 class="section-title">{title}</h1>
       <p class="summary" lang="ja">{description}</p>
       {link && <a class="external" href={link}>{linkLabel ?? 'Open'} <span aria-hidden="true">↗</span></a>}
     </header>
-    <img src={imageSrc} alt={`${title}の画面`} lang="ja" width="1280" height="800" />
+    <img src={imageSrc} alt={imageAlt ?? `${title}の画面`} lang="ja" width="1280" height="800" />
     {entry.body?.trim() && <div class="content" lang="ja"><Content /></div>}
   </article>
 </OpusLayout>

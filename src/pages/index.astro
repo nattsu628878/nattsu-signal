@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getOpusEntries } from '../lib/opus';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import OpusCard from '../components/OpusCard.astro';
 import VideoGallery from '../components/VideoGallery.astro';
@@ -7,7 +7,7 @@ import { getVideos } from '../lib/videos';
 
 const opusUrl = `${import.meta.env.BASE_URL}opus/`;
 const [featured, videos] = await Promise.all([
-  getCollection('opus', ({ data }) => data.featured),
+  getOpusEntries(({ data }) => data.featured),
   getVideos(),
 ]);
 featured.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());

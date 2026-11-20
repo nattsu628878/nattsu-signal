@@ -1,17 +1,18 @@
 ---
+import type { CollectionEntry } from 'astro:content';
+import { opusImageSrc } from '../lib/opus';
+
 interface Props {
   id: string;
   title: string;
   category: 'dev' | 'music' | 'photo';
   description: string;
-  image: string;
+  image: CollectionEntry<'opus'>['data']['image'];
   org?: 'nattsu' | 'kzgrm';
 }
 
 const { id, title, category, description, image, org = 'nattsu' } = Astro.props;
-// contentの image は "/opus/xxx.png"（または .webp）というルート絶対パスで保存されているため、
-// GitHub Pagesのbase(/nattsu-signal)を前置してから使う。
-const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
+const imageSrc = opusImageSrc(image);
 ---
 
 <a
