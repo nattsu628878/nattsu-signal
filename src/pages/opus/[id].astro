@@ -63,6 +63,10 @@ const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
     margin-top: var(--space-3);
   }
 
+  .content :global(li + li) {
+    margin-top: var(--space-2);
+  }
+
   .content :global(ul), .content :global(ol) {
     padding-inline-start: var(--space-6);
   }
