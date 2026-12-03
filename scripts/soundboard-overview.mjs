@@ -17,7 +17,7 @@ const c = {
 };
 const radius = parseInt(token('radius-sm'), 10);
 
-const W = 960, H = 856;
+const W = 960, H = 1384;
 const esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const out = [];
 // Sizes for the page's article width (54rem): shown at about its own size there.
@@ -106,24 +106,32 @@ card(24, 506, cw, 124, '録音', ['聞いている音（エフェクト後）に
 card(24 + cw + gap, 506, cw, 124, '演奏の記録', ['弾き始めると自動で MIDI と音', '流れていた曲の音も一緒に', '聴き返す・消すは専用の窓で']);
 card(24 + 2 * (cw + gap), 506, cw, 124, 'ビジュアライザ', ['鍵盤：粒・光の柱・調と旋法', '曲：アートワークとスペクトラム', '最前面の小さな窓で']);
 
-// 操作する窓 ・ 残すもの
-heading(24, 670, '操作する窓');
-box(24, 682, 560, 152);
-['メニューバーの窓', 'エフェクトの窓', '曲の一覧', '再生中の画面', 'ミニプレイヤー', '演奏の記録の窓'].forEach((name, i) => {
-  const x = 38 + (i % 3) * 180, y = 696 + Math.floor(i / 3) * 52;
-  box(x, y, 168, 40, { fill: c.bg });
-  text(x + 84, y + 26, name, { anchor: 'middle' });
-});
-text(38, 820, 'ふだんはメニューバーから、細かい設定はエフェクトの窓で', { size: 13, color: c.sub });
+// 実際の窓（アプリの撮影。作り物のデータ。scripts/soundboard-windows.py で作る）
+const picture = name => `data:image/webp;base64,${readFileSync(new URL(`../src/assets/opus/soundboard-windows/${name}.webp`, import.meta.url)).toString('base64')}`;
+function shot(x, y, w, h, name, caption) {
+  out.push(`<image href="${picture(name)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`);
+  out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="none" stroke="${c.line}"/>`);
+  text(x, y + h + 22, caption, { size: 14, color: c.sub });
+}
+heading(24, 670, '実際の窓');
+shot(24, 686, 158, 260, 'menubar', 'メニューバーの窓');
+shot(206, 686, 325, 260, 'effects', 'エフェクトの窓');
+shot(555, 686, 381, 260, 'songs', '曲の一覧');
+shot(24, 988, 200, 200, 'nowplaying', '再生中の画面');
+shot(248, 988, 350, 200, 'keyboard', '鍵盤のビジュアライザ（調の推定）');
+shot(622, 988, 314, 202, 'takes', '演奏の記録の窓');
+shot(24, 1232, 380, 105, 'mini', 'ミニプレイヤー');
 
-heading(604, 670, '残すもの');
-box(604, 682, 332, 152);
-['ラック・プリセット・IR・設定・', 'プレイリストは自動で保存し、', '1 つのファイルにバックアップできる', '曲・演奏の記録・SoundFont は', 'それぞれの場所に'].forEach((s, i) =>
-  text(618, 708 + i * 22 + (i >= 3 ? 14 : 0), s, { color: i < 3 ? c.text : c.sub }));
+// 残すもの
+box(428, 1232, 508, 105);
+text(442, 1258, '残すもの', { size: H2, color: c.accent, weight: 700, font: c.mono });
+text(442, 1284, 'ラック・プリセット・IR・設定・プレイリストは自動で保存し、', {});
+text(442, 1305, '1 つのファイルにバックアップできる。', {});
+text(442, 1326, '曲・演奏の記録・SoundFont はそれぞれの場所に。', { color: c.sub });
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="t d">
 <title id="t">soundboard の全体像</title>
-<desc id="d">入口（Mac の音・鍵盤・曲）からエフェクトラックを通り、出口（今の出力先と soundboard-cable）へ。ラックの後で録音・演奏の記録・ビジュアライザに分かれ、メニューバーの窓などで操作し、設定はバックアップできる。</desc>
+<desc id="d">入口（Mac の音・鍵盤・曲）からエフェクトラックを通り、出口（今の出力先と soundboard-cable）へ。ラックの後で録音・演奏の記録・ビジュアライザに分かれる。下に実際の窓（メニューバーの窓・エフェクトの窓・曲の一覧・再生中の画面・鍵盤のビジュアライザ・演奏の記録の窓・ミニプレイヤー）。設定はバックアップできる。</desc>
 <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${c.accent}"/></marker></defs>
 ${out.join('\n')}
 </svg>
