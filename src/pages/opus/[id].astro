@@ -36,8 +36,13 @@ const imageSrc = opusImageSrc(image);
     padding-bottom: var(--space-8);
   }
 
-  .summary, .content {
+  .summary, .content > :global(:not(.diagram)) {
     max-width: var(--measure);
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+
+  .content {
     line-height: 1.8;
     overflow-wrap: anywhere;
   }
@@ -52,6 +57,23 @@ const imageSrc = opusImageSrc(image);
     width: 100%;
     height: auto;
     margin-block: var(--space-6);
+    border: 1px solid var(--border-color);
+  }
+
+  /* A diagram in the body (soundboard's overview): the article's full width rather than the
+     text's measure, and scrolled sideways on a phone rather than shrunk past reading. */
+  .content :global(.diagram) {
+    max-width: none;
+    width: min(100%, 54rem);
+    overflow-x: auto;
+    margin-block: var(--space-6);
+  }
+
+  .content :global(.diagram img) {
+    display: block;
+    width: 100%;
+    min-width: 720px;
+    height: auto;
     border: 1px solid var(--border-color);
   }
 
