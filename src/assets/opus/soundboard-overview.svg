@@ -1,13 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960" width="960" height="960" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 798" width="960" height="798" role="img" aria-labelledby="t d">
 <title id="t">soundboard の全体像</title>
 <desc id="d">枠の中が soundboard。上から入ってくるもの（曲のファイル・Mac の音・鍵盤・マイク）が、曲のライブラリとエフェクトラックに入る。ラックの後で録音・演奏の記録・耳コピと採譜・ビジュアライザに分かれる。下へ出ていくもの：今の出力先、ファイル、Google Drive（iPhone でも聴ける）、soundboard-cable。</desc>
-<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#628878"/></marker></defs>
-<rect width="960" height="960" fill="#f5f5f5"/>
-<path d="M680 26 L712 26" fill="none" stroke="#628878" stroke-width="2"/>
-<text x="720" y="31" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">音</text>
-<path d="M756 26 L788 26" fill="none" stroke="#628878" stroke-width="2" stroke-dasharray="6 5"/>
-<text x="796" y="31" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">MIDI（鍵盤の演奏）</text>
-<text x="24" y="62" font-family="'Space Mono', 'M PLUS 1', 'Noto Sans Mono', ui-monospace, monospace" font-size="15" font-weight="700" fill="#628878" text-anchor="start">入ってくるもの</text>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#628878"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#628878" stroke-width="1.6"/></marker></defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<g transform="translate(0 -48)">
 <rect x="24" y="72" width="213" height="72" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
 <text x="38" y="99" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">曲のファイル</text>
 <text x="38" y="124" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">ファイル・フォルダ・URL</text>
@@ -20,7 +16,7 @@
 <rect x="723" y="72" width="213" height="72" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
 <text x="737" y="99" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">マイク</text>
 <text x="737" y="124" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">配信に送る声</text>
-<rect x="24" y="184" width="912" height="596" rx="8" fill="none" stroke="#628878" stroke-width="2.5"/>
+<rect x="24" y="184" width="912" height="494" rx="8" fill="none" stroke="#628878" stroke-width="2.5"/>
 <rect x="150" y="171" width="132" height="26" fill="#f5f5f5"/>
 <text x="158" y="191" font-family="'Space Mono', 'M PLUS 1', 'Noto Sans Mono', ui-monospace, monospace" font-size="18" font-weight="700" fill="#628878" text-anchor="start">soundboard</text>
 <rect x="48" y="228" width="190" height="176" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
@@ -29,93 +25,87 @@
 <text x="62" y="301" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">作曲者・アーティスト</text>
 <text x="62" y="322" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">ジャケット・歌詞</text>
 <text x="62" y="343" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">耳コピの区間</text>
-<rect x="262" y="228" width="436" height="334" rx="4" fill="#e8f0ec" stroke="#628878" stroke-width="1.5"/>
+<rect x="262" y="228" width="436" height="262" rx="4" fill="#e8f0ec" stroke="#628878" stroke-width="1.5"/>
 <text x="278" y="256" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">エフェクトラック：EffeTune の DSP で約 120 種</text>
-<rect x="278" y="272" width="88" height="34" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
-<text x="322" y="294" font-family="'Space Mono', 'M PLUS 1', 'Noto Sans Mono', ui-monospace, monospace" font-size="13" font-weight="400" fill="#333333" text-anchor="middle">EQ</text>
-<path d="M366 289 L382 289" fill="none" stroke="#628878" stroke-width="2" marker-end="url(#head)"/>
-<rect x="382" y="272" width="88" height="34" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
-<text x="426" y="294" font-family="'Space Mono', 'M PLUS 1', 'Noto Sans Mono', ui-monospace, monospace" font-size="13" font-weight="400" fill="#333333" text-anchor="middle">Comp</text>
-<path d="M470 289 L486 289" fill="none" stroke="#628878" stroke-width="2" marker-end="url(#head)"/>
-<rect x="486" y="272" width="88" height="34" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
-<text x="530" y="294" font-family="'Space Mono', 'M PLUS 1', 'Noto Sans Mono', ui-monospace, monospace" font-size="13" font-weight="400" fill="#333333" text-anchor="middle">Reverb</text>
-<path d="M574 289 L590 289" fill="none" stroke="#628878" stroke-width="2" marker-end="url(#head)"/>
-<rect x="590" y="272" width="88" height="34" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
-<text x="634" y="294" font-family="'Space Mono', 'M PLUS 1', 'Noto Sans Mono', ui-monospace, monospace" font-size="13" font-weight="400" fill="#333333" text-anchor="middle">…</text>
-<text x="278" y="336" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#333333" text-anchor="start">経路</text>
-<text x="278" y="356" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Main と Bus 1〜4、左右のチャンネル</text>
-<text x="278" y="382" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#333333" text-anchor="start">プリセット</text>
-<text x="278" y="402" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">ラック全体・エフェクトごと。本家のも読む</text>
-<text x="278" y="428" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#333333" text-anchor="start">IR ライブラリ</text>
-<text x="278" y="448" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">IR Reverb の残響の型を取り込んで残す</text>
-<text x="278" y="474" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#333333" text-anchor="start">SoundFont Player</text>
-<text x="278" y="494" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">鍵盤の MIDI で SF2 を鳴らす</text>
-<text x="278" y="520" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#333333" text-anchor="start">アナライザ</text>
-<text x="278" y="540" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">スペクトラム・メーター・Pipeline</text>
+<text x="278" y="278" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">本家の測定・補正以外のエフェクトをすべて使える</text>
+<rect x="278" y="294" width="88" height="34" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="322" y="316" font-family="'Space Mono', 'M PLUS 1', 'Noto Sans Mono', ui-monospace, monospace" font-size="13" font-weight="400" fill="#333333" text-anchor="middle">EQ</text>
+<path d="M366 311 L382 311" fill="none" stroke="#628878" stroke-width="3.5" marker-end="url(#head)"/>
+<rect x="382" y="294" width="88" height="34" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="426" y="316" font-family="'Space Mono', 'M PLUS 1', 'Noto Sans Mono', ui-monospace, monospace" font-size="13" font-weight="400" fill="#333333" text-anchor="middle">Comp</text>
+<path d="M470 311 L486 311" fill="none" stroke="#628878" stroke-width="3.5" marker-end="url(#head)"/>
+<rect x="486" y="294" width="88" height="34" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="530" y="316" font-family="'Space Mono', 'M PLUS 1', 'Noto Sans Mono', ui-monospace, monospace" font-size="13" font-weight="400" fill="#333333" text-anchor="middle">Reverb</text>
+<path d="M574 311 L590 311" fill="none" stroke="#628878" stroke-width="3.5" marker-end="url(#head)"/>
+<rect x="590" y="294" width="88" height="34" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="634" y="316" font-family="'Space Mono', 'M PLUS 1', 'Noto Sans Mono', ui-monospace, monospace" font-size="13" font-weight="400" fill="#333333" text-anchor="middle">…</text>
+<text x="278" y="362" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#333333" text-anchor="start">経路</text>
+<text x="278" y="382" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Main と Bus 1〜4、左右のチャンネル</text>
+<text x="278" y="406" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#333333" text-anchor="start">プリセット</text>
+<text x="278" y="426" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">ラック全体・エフェクトごと。本家のも読む</text>
+<text x="278" y="450" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#333333" text-anchor="start">アナライザ</text>
+<text x="278" y="470" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">スペクトラム・メーター・Pipeline</text>
 <rect x="722" y="228" width="190" height="96" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
 <text x="736" y="255" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">マイクを混ぜる</text>
 <text x="736" y="280" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">cable に送る音だけ</text>
-<rect x="722" y="340" width="190" height="222" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<rect x="722" y="340" width="190" height="150" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
 <text x="736" y="367" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">保存と同期</text>
-<text x="736" y="392" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">ラック・プリセット・</text>
-<text x="736" y="413" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">設定・ライブラリを</text>
-<text x="736" y="434" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">自動で保存し、</text>
-<text x="736" y="455" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Google Drive へ同期</text>
-<text x="736" y="476" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">1 つのファイルにも</text>
-<text x="736" y="497" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">バックアップできる</text>
-<path d="M106.5 144 L106.5 228" fill="none" stroke="#628878" stroke-width="2" marker-end="url(#head)"/>
-<path d="M363.5 144 L363.5 228" fill="none" stroke="#628878" stroke-width="2" marker-end="url(#head)"/>
-<path d="M576.5 144 L576.5 228" fill="none" stroke="#628878" stroke-width="2" marker-end="url(#head)"/>
-<path d="M616.5 144 L616.5 228" fill="none" stroke="#628878" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#head)"/>
-<path d="M823.5 144 L823.5 228" fill="none" stroke="#628878" stroke-width="2" marker-end="url(#head)"/>
-<path d="M238 316 L262 316" fill="none" stroke="#628878" stroke-width="2" marker-end="url(#head)"/>
-<path d="M698 276 L722 276" fill="none" stroke="#628878" stroke-width="2" marker-end="url(#head)"/>
-<text x="48" y="610" font-family="'Space Mono', 'M PLUS 1', 'Noto Sans Mono', ui-monospace, monospace" font-size="15" font-weight="700" fill="#628878" text-anchor="start">録る・見る</text>
-<path d="M480 562 L480 624" fill="none" stroke="#628878" stroke-width="2"/>
-<path d="M150 624 L810 624" fill="none" stroke="#628878" stroke-width="2"/>
-<path d="M150 624 L150 640" fill="none" stroke="#628878" stroke-width="2" marker-end="url(#head)"/>
-<path d="M370 624 L370 640" fill="none" stroke="#628878" stroke-width="2" marker-end="url(#head)"/>
-<path d="M590 624 L590 640" fill="none" stroke="#628878" stroke-width="2" marker-end="url(#head)"/>
-<path d="M810 624 L810 640" fill="none" stroke="#628878" stroke-width="2" marker-end="url(#head)"/>
-<rect x="48" y="640" width="204" height="116" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
-<text x="62" y="667" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">録音</text>
-<text x="62" y="692" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">聞いている音に</text>
-<text x="62" y="713" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Mac の音・鍵盤・</text>
-<text x="62" y="734" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">マイク・画面も加える</text>
-<rect x="268" y="640" width="204" height="116" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
-<text x="282" y="667" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">演奏の記録</text>
-<text x="282" y="692" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">弾き始めると自動で</text>
-<text x="282" y="713" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">MIDI と音を残す</text>
-<text x="282" y="734" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">DAW の起動中は休む</text>
-<rect x="488" y="640" width="204" height="116" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
-<text x="502" y="667" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">耳コピ・採譜</text>
-<text x="502" y="692" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">名前付きの A–B 区間</text>
-<text x="502" y="713" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">音高とスペクトラム</text>
-<text x="502" y="734" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">6 パートのソロ・減速</text>
-<rect x="708" y="640" width="204" height="116" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
-<text x="722" y="667" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">ビジュアライザ</text>
-<text x="722" y="692" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">鍵盤：コード・調・粒</text>
-<text x="722" y="713" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">入力：スペクトラム</text>
-<text x="722" y="734" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">曲：再生中の画面</text>
-<text x="24" y="812" font-family="'Space Mono', 'M PLUS 1', 'Noto Sans Mono', ui-monospace, monospace" font-size="15" font-weight="700" fill="#628878" text-anchor="start">出ていくもの</text>
-<rect x="24" y="836" width="213" height="96" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
-<text x="38" y="863" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">今の出力先</text>
-<text x="38" y="888" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">スピーカー・ヘッドフォン</text>
-<text x="38" y="909" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">ラックを通した音</text>
-<rect x="257" y="836" width="213" height="96" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
-<text x="271" y="863" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">ファイル</text>
-<text x="271" y="888" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">録音と演奏の記録</text>
-<text x="271" y="909" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">WAV・MIDI・MP4</text>
-<rect x="490" y="836" width="213" height="96" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
-<text x="504" y="863" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">Google Drive</text>
-<text x="504" y="888" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">ライブラリと設定</text>
-<text x="504" y="909" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">iPhone でも聴ける</text>
-<rect x="723" y="836" width="213" height="96" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
-<text x="737" y="863" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">soundboard-cable</text>
-<text x="737" y="888" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">仮想のオーディオ機器</text>
-<text x="737" y="909" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">通話・配信・収録の入力へ</text>
-<path d="M173.1 780 L173.1 836" fill="none" stroke="#628878" stroke-width="2" marker-end="url(#head)"/>
-<path d="M363.5 780 L363.5 836" fill="none" stroke="#628878" stroke-width="2" marker-end="url(#head)"/>
-<path d="M596.5 780 L596.5 836" fill="none" stroke="#628878" stroke-width="2" marker-end="url(#head)"/>
-<path d="M829.5 780 L829.5 836" fill="none" stroke="#628878" stroke-width="2" marker-end="url(#head)"/>
+<text x="736" y="392" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">ラック・設定・</text>
+<text x="736" y="413" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">ライブラリを保存し、</text>
+<text x="736" y="434" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Google Drive へ同期</text>
+<path d="M106.5 144 L106.5 228" fill="none" stroke="#628878" stroke-width="1.75" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<path d="M363.5 144 L363.5 228" fill="none" stroke="#628878" stroke-width="3.5" marker-end="url(#head)"/>
+<path d="M576.5 144 L576.5 228" fill="none" stroke="#628878" stroke-width="3.5" marker-end="url(#head)"/>
+<path d="M616.5 144 L616.5 228" fill="none" stroke="#628878" stroke-width="1.75" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="626.5" y="172" font-family="'Space Mono', 'M PLUS 1', 'Noto Sans Mono', ui-monospace, monospace" font-size="13" font-weight="400" fill="#4b5563" text-anchor="start">MIDI</text>
+<path d="M823.5 144 L823.5 228" fill="none" stroke="#628878" stroke-width="3.5" marker-end="url(#head)"/>
+<path d="M238 316 L262 316" fill="none" stroke="#628878" stroke-width="3.5" marker-end="url(#head)"/>
+<path d="M698 276 L722 276" fill="none" stroke="#628878" stroke-width="3.5" marker-end="url(#head)"/>
+<path d="M480 490 L480 522" fill="none" stroke="#628878" stroke-width="3.5"/>
+<path d="M150 522 L810 522" fill="none" stroke="#628878" stroke-width="3.5"/>
+<path d="M150 522 L150 538" fill="none" stroke="#628878" stroke-width="3.5" marker-end="url(#head)"/>
+<path d="M370 522 L370 538" fill="none" stroke="#628878" stroke-width="3.5" marker-end="url(#head)"/>
+<path d="M590 522 L590 538" fill="none" stroke="#628878" stroke-width="3.5" marker-end="url(#head)"/>
+<path d="M810 522 L810 538" fill="none" stroke="#628878" stroke-width="3.5" marker-end="url(#head)"/>
+<rect x="48" y="538" width="204" height="116" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="62" y="565" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">録音</text>
+<text x="62" y="590" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">聞いている音に</text>
+<text x="62" y="611" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">Mac の音・鍵盤・</text>
+<text x="62" y="632" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">マイク・画面も加える</text>
+<rect x="268" y="538" width="204" height="116" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="282" y="565" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">演奏の記録</text>
+<text x="282" y="590" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">弾き始めると自動で</text>
+<text x="282" y="611" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">MIDI と音を残す</text>
+<text x="282" y="632" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">DAW の起動中は休む</text>
+<rect x="488" y="538" width="204" height="116" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="502" y="565" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">耳コピ・採譜</text>
+<text x="502" y="590" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">名前付きの A–B 区間</text>
+<text x="502" y="611" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">音高とスペクトラム</text>
+<text x="502" y="632" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">6 パートのソロ・減速</text>
+<rect x="708" y="538" width="204" height="116" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="722" y="565" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">ビジュアライザ</text>
+<text x="722" y="590" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">鍵盤：コード・調・粒</text>
+<text x="722" y="611" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">入力：スペクトラム</text>
+<text x="722" y="632" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">曲：再生中の画面</text>
+<rect x="24" y="726" width="213" height="96" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="38" y="753" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">今の出力先</text>
+<text x="38" y="778" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">スピーカー・ヘッドフォン</text>
+<text x="38" y="799" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">ラックを通した音</text>
+<rect x="257" y="726" width="213" height="96" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="271" y="753" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">ファイル</text>
+<text x="271" y="778" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">録音と演奏の記録</text>
+<text x="271" y="799" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">WAV・MIDI・MP4</text>
+<rect x="490" y="726" width="213" height="96" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="504" y="753" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">Google Drive</text>
+<text x="504" y="778" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">ライブラリと設定</text>
+<text x="504" y="799" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">iPhone でも聴ける</text>
+<rect x="723" y="726" width="213" height="96" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="737" y="753" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="600" fill="#333333" text-anchor="start">soundboard-cable</text>
+<text x="737" y="778" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">仮想のオーディオ機器</text>
+<text x="737" y="799" font-family="'M PLUS 1', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">通話・配信・収録の入力へ</text>
+<path d="M130.5 678 L130.5 726" fill="none" stroke="#628878" stroke-width="3.5" marker-end="url(#head)"/>
+<path d="M363.5 678 L363.5 726" fill="none" stroke="#628878" stroke-width="1.75" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<path d="M596.5 678 L596.5 726" fill="none" stroke="#628878" stroke-width="1.75" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<path d="M829.5 678 L829.5 726" fill="none" stroke="#628878" stroke-width="3.5" marker-end="url(#head)"/>
+</g>
 </svg>
