@@ -3,21 +3,25 @@ title: "soundboard"
 slug: soundboard
 category: dev
 description: "Macの音や鍵盤の演奏にエフェクトをかけ、聴く・録る・配信するためのメニューバーアプリ。"
-image: "../../../assets/opus/soundboard.webp"
-imageAlt: "グランドピアノを真上から見た形を使ったsoundboardのアプリアイコン"
+image: "../../../assets/opus/soundboard-collage.webp"
+imageAlt: "soundboardの窓を敷き詰めた画像。エフェクトの窓、曲の一覧、再生中の画面、耳コピ・採譜の窓、鍵盤のビジュアライザ、アナライザなど。曲名や名義は架空のもの"
 date: 2026-11-20
 draft: true
 ---
 
 <div class="diagram">
 
-![soundboardの全体像。入口（Macの音・鍵盤・曲）からエフェクトラックを通り、出口（今の出力先とsoundboard-cable）へ。ラックの後で録音・演奏の記録・ビジュアライザに分かれ、メニューバーの窓などで操作する](../../../assets/opus/soundboard-overview.svg)
+![soundboardの全体像。入口（Macの音・鍵盤・曲のライブラリ）からエフェクトラックを通り、出口（今の出力先とsoundboard-cable）へ。ラックの後で録音・演奏の記録・耳コピと採譜・ビジュアライザに分かれる。下に実際の窓を並べている](../../../assets/opus/soundboard-overview.svg)
 
 </div>
 
 ## 聴く音を作る
 
 Mac全体の音、特定のアプリの音、鍵盤の入力を選び、エフェクトラックを通して聴けます。メニューバーからラックを開いて、EQやリバーブの設定を変えたり、組み合わせをプリセットに保存したりできます。
+
+## 曲を聴いて、耳コピする
+
+曲はファイルやフォルダ、URLから取り込み、プレイリストやアルバム、作曲者・アーティストごとに整理できます。耳コピ・採譜の窓では、区間に名前を付けて繰り返し、音高やスペクトラムを見ながら、速度を落としたりパートごとにソロ・ミュートしたりして聴けます。ライブラリはGoogle Driveに同期し、iPhoneでも聴けます。
 
 ## 演奏を見て、別のアプリへ送る
 
