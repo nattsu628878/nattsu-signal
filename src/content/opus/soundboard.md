@@ -7,6 +7,7 @@ image: "../../assets/opus/soundboard-collage.webp"
 imageAlt: "soundboardの窓を敷き詰めた画像。エフェクトの窓、曲の一覧、再生中の画面、耳コピ・採譜の窓、iPhoneの画面、鍵盤のビジュアライザ、アナライザなど。曲名や名義は架空のもの"
 date: 2026-11-20
 fullBleed: true
+featured: true
 ---
 
 <div class="diagram">
