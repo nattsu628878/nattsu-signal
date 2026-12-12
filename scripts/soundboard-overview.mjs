@@ -62,7 +62,7 @@ card(col[3], 72, cardW, 72, 'マイク', ['配信に送る声']);
 
 // soundboard itself: everything inside the frame.
 // The frame: from above the library and the rack to below 録る・見る (the same sums as further down).
-const fy = 184, fb = 228 + 262 + 48 + 116 + 24;
+const fy = 184, fb = 228 + 262 + 84 + 116 + 24;
 out.push(`<rect x="24" y="${fy}" width="912" height="${fb - fy}" rx="${radius * 2}" fill="none" stroke="${c.accent}" stroke-width="2.5"/>`);
 // Its name on the frame, between the arrows coming in.
 out.push(`<rect x="150" y="${fy - 13}" width="132" height="26" fill="${c.bg}"/>`);
@@ -104,10 +104,10 @@ arrow([[238, top + 88], [rx, top + 88]]);
 arrow([[rx + rw, top + 48], [722, top + 48]]);
 
 // 録る・見る
-const cw = 204, gap = 16, ry = top + rh + 48;
-line([[rx + rw / 2, top + rh], [rx + rw / 2, ry - 16]]);
-line([[48 + cw / 2, ry - 16], [48 + 3 * (cw + gap) + cw / 2, ry - 16]]);
-[0, 1, 2, 3].forEach(i => arrow([[48 + i * (cw + gap) + cw / 2, ry - 16], [48 + i * (cw + gap) + cw / 2, ry]]));
+const cw = 204, gap = 16, ry = top + rh + 84;
+line([[rx + rw / 2, top + rh], [rx + rw / 2, ry - 44]]);
+line([[48 + cw / 2, ry - 44], [48 + 3 * (cw + gap) + cw / 2, ry - 44]]);
+[0, 1, 2, 3].forEach(i => arrow([[48 + i * (cw + gap) + cw / 2, ry - 44], [48 + i * (cw + gap) + cw / 2, ry]]));
 [['録音', ['聞いている音に', 'Mac の音・鍵盤・', 'マイク・画面も加える']],
  ['演奏の記録', ['弾き始めると自動で', 'MIDI と音を残す', 'DAW の起動中は休む']],
  ['耳コピ・採譜', ['名前付きの A–B 区間', '音高とスペクトラム', '6 パートのソロ・減速']],
