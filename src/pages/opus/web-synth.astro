@@ -1,74 +1,93 @@
 ---
 import { getEntry } from 'astro:content';
 import OpusLayout from '../../layouts/OpusLayout.astro';
-import { opusImageSrc } from '../../lib/opus';
 
 const entry = await getEntry('opus', 'web-synth');
 if (!entry) throw new Error('Missing Web Synth Opus entry.');
 
-const { title, description, image, link, linkLabel } = entry.data;
-const imageSrc = opusImageSrc(image);
+const { title, description, link, linkLabel } = entry.data;
+const base = import.meta.env.BASE_URL;
+// A silent loop of the synth being patched: recorded by scripts/web-synth-demo/loop.mjs.
+const video = `${base}opus/web-synth-loop.mp4`;
+const poster = `${base}opus/web-synth-loop.webp`;
 ---
 
-<OpusLayout title={title} id={entry.id}>
-  <article class="container">
-    <div class="hero-grid">
-      <header>
-        <h1>{title}</h1>
-        <p class="summary" lang="ja">{description}</p>
-        {link && <a class="try" href={link}>{linkLabel ?? 'Open'} <span aria-hidden="true">↗</span></a>}
-      </header>
-      <img src={imageSrc} width="1280" height="800" alt="モジュールとケーブルを並べたWeb Synthの画面" lang="ja" />
+<OpusLayout title={title} id={entry.id} compact>
+  <section class="bleed">
+    <video src={video} poster={poster} muted loop playsinline preload="auto" aria-label="ケーブルを抜き差ししながらモジュールをつなぐWeb Synthの画面" lang="ja" data-loop></video>
+    <div class="bleed-text container">
+      <h1>{title}</h1>
+      <p lang="ja">{description}</p>
+      {link && <a class="external" href={link}>{linkLabel ?? 'Open'} <span aria-hidden="true">↗</span></a>}
     </div>
-  </article>
+  </section>
 </OpusLayout>
 
+<script>
+  // Play only when motion is welcome; otherwise the poster stays.
+  const video = document.querySelector<HTMLVideoElement>('video[data-loop]');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const sync = () => {
+    if (!video) return;
+    if (still.matches) video.pause();
+    else video.play().catch(() => {});
+  };
+  sync();
+  still.addEventListener('change', sync);
+</script>
+
 <style>
-  article {
+  /* The loop across the whole screen (below the site header and the way back), darkened at
+     the bottom so the title over it reads. Same frame as the full-bleed Opus pages. */
+  .bleed {
+    position: relative;
+    height: calc(100svh - 7.5rem);
+    min-height: 26rem;
+    overflow: hidden;
+    background: rgb(24 24 26);
+  }
+
+  .bleed video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .bleed::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(24 24 26 / 0.94) 0%, rgb(24 24 26 / 0.7) 30%, rgb(24 24 26 / 0) 62%);
+  }
+
+  .bleed-text {
+    position: absolute;
+    inset: auto 0 0;
+    max-width: 54rem;
+    z-index: 1;
     padding-bottom: var(--space-8);
+    color: var(--bg-secondary);
   }
 
-  .hero-grid {
-    display: grid;
-    gap: var(--space-6);
-    align-items: center;
+  .bleed-text h1 {
+    margin: 0 0 var(--space-3);
+    font-size: clamp(2.25rem, 6vw, 4rem);
+    line-height: 1.05;
   }
 
-  h1 {
-    margin-bottom: var(--space-3);
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    line-height: 1.1;
-  }
-
-  .summary {
-    max-width: var(--measure);
-    margin-bottom: var(--space-4);
+  .bleed-text p {
+    max-width: 40rem;
+    margin: 0;
     line-height: 1.8;
     overflow-wrap: anywhere;
   }
 
-  .try {
+  .bleed-text .external {
     display: inline-block;
-    padding: var(--space-2) var(--space-4);
-    background: var(--accent-dark);
+    margin-top: var(--space-3);
     color: var(--bg-secondary);
-    font-family: var(--font-mono);
-  }
-
-  .try:hover {
-    background: var(--accent-hover);
-  }
-
-  img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--border-color);
-  }
-
-  @media (min-width: 720px) {
-    .hero-grid {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    }
   }
 </style>
