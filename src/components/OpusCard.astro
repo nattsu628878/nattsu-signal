@@ -6,9 +6,14 @@ interface Props {
   description: string;
   image: string;
   org?: 'nattsu' | 'kzgrm';
+  link?: string;
+  linkLabel?: string;
+  direct?: boolean;
 }
 
-const { id, title, category, description, image, org = 'nattsu' } = Astro.props;
+const { id, title, category, description, image, org = 'nattsu', link, linkLabel, direct = false } = Astro.props;
+// A card marked direct opens the work itself (its link) rather than its page here.
+const out = direct && link;
 // contentの image は "/opus/xxx.png"（または .webp）というルート絶対パスで保存されているため、
 // GitHub Pagesのbase(/nattsu-signal)を前置してから使う。
 const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
@@ -17,7 +22,7 @@ const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
 <a
   id={id}
   class:list={['opus-card', { 'opus-card--kzgrm': org === 'kzgrm' }]}
-  href={`${import.meta.env.BASE_URL}opus/${id}/`}
+  href={out ? link : `${import.meta.env.BASE_URL}opus/${id}/`}
 >
   <div class="thumb">
     <img src={imageSrc} alt="" width="1280" height="800" loading="lazy" />
@@ -29,7 +34,9 @@ const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
     </div>
     <h3>{title}</h3>
     <p lang="ja">{description}</p>
-    <span class="link-out">View details <span class="arrow" aria-hidden="true">→</span></span>
+    {out
+      ? <span class="link-out">{linkLabel ?? 'Open'} <span class="arrow" aria-hidden="true">↗</span></span>
+      : <span class="link-out">View details <span class="arrow" aria-hidden="true">→</span></span>}
   </div>
 </a>
 

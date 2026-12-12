@@ -15,6 +15,8 @@ const opus = defineCollection({
     featured: z.boolean().default(false),
     customPage: z.boolean().default(false),
     org: z.enum(['nattsu', 'kzgrm']).default('nattsu'),
+    /** The card goes straight to `link` instead of the work's page. */
+    direct: z.boolean().default(false),
   }),
 });
 

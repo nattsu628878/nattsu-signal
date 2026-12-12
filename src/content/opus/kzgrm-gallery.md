@@ -9,4 +9,5 @@ date: 2026-08-26
 priority: 0
 featured: true
 org: kzgrm
+direct: true
 ---
