@@ -17,7 +17,7 @@ const c = {
 };
 const radius = parseInt(token('radius-sm'), 10);
 
-const W = 960, H = 1470;
+const W = 960, H = 756;
 const esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const out = [];
 // Sizes for the page's article width (54rem): shown at about its own size there.
@@ -110,42 +110,15 @@ const cards = [
 ];
 cards.forEach(([title, lines], i) => card(24 + i * (cw + gap), 506, cw, 134, title, lines));
 
-// 実際の窓（アプリの撮影。作り物のデータ。scripts/soundboard-windows.py で作る）
-const picture = name => `data:image/webp;base64,${readFileSync(new URL(`../src/assets/opus/soundboard-windows/${name}.webp`, import.meta.url)).toString('base64')}`;
-function shot(x, y, w, h, name, caption) {
-  out.push(`<image href="${picture(name)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`);
-  out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="none" stroke="${c.line}"/>`);
-  text(x, y + h + 22, caption, { size: 14, color: c.sub });
-}
-heading(24, 680, '実際の窓');
-const size = name => {
-  // A WebP's size, from its VP8X/VP8/VP8L header.
-  const b = readFileSync(new URL(`../src/assets/opus/soundboard-windows/${name}.webp`, import.meta.url));
-  const kind = b.toString('ascii', 12, 16);
-  if (kind === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
-  if (kind === 'VP8L') { const v = b.readUInt32LE(21); return [1 + (v & 0x3fff), 1 + ((v >> 14) & 0x3fff)]; }
-  return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
-};
-/** A row of windows at one height, spread to fill the width. */
-function row(y, height, entries) {
-  const widths = entries.map(([name]) => { const [w, h] = size(name); return height * w / h; });
-  const spare = (W - 48 - widths.reduce((a, b) => a + b, 0)) / (entries.length - 1);
-  let x = 24;
-  entries.forEach(([name, caption], i) => { shot(Math.round(x), y, Math.round(widths[i]), height, name, caption); x += widths[i] + spare; });
-}
-row(696, 250, [['menubar', 'メニューバーの窓'], ['effects', 'エフェクトの窓'], ['songs', '曲の一覧']]);
-row(986, 180, [['study', '耳コピ・採譜'], ['nowplaying', '再生中の画面'], ['takes', '演奏の記録'], ['songinfo', '曲の情報']]);
-row(1216, 125, [['key', '調の推定'], ['blocks', '入力のスペクトラム'], ['chord', 'コード推定']]);
-
 // 残すもの
-box(24, 1390, 912, 60);
-text(38, 1416, '残すもの', { size: H2, color: c.accent, weight: 700, font: c.mono });
-text(124, 1416, 'ライブラリ・ラック・プリセット・設定は自動で保存し、Google Drive に同期する。', {});
-text(124, 1438, '同期した曲は iPhone でも聴ける。1 つのファイルへのバックアップも。', { color: c.sub });
+box(24, 672, 912, 60);
+text(38, 698, '残すもの', { size: H2, color: c.accent, weight: 700, font: c.mono });
+text(124, 698, 'ライブラリ・ラック・プリセット・設定は自動で保存し、Google Drive に同期する。', {});
+text(124, 720, '同期した曲は iPhone でも聴ける。1 つのファイルへのバックアップも。', { color: c.sub });
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="t d">
 <title id="t">soundboard の全体像</title>
-<desc id="d">入口（Mac の音・鍵盤・曲のライブラリ）からエフェクトラックを通り、出口（今の出力先と soundboard-cable）へ。ラックの後で録音・演奏の記録・耳コピと採譜・ビジュアライザに分かれる。下に実際の窓（メニューバーの窓・エフェクトの窓・曲の一覧・耳コピと採譜・再生中の画面・演奏の記録・曲の情報・調の推定・入力のスペクトラム・コード推定）。ライブラリと設定は Google Drive に同期し、iPhone でも聴ける。</desc>
+<desc id="d">入口（Mac の音・鍵盤・曲のライブラリ）からエフェクトラックを通り、出口（今の出力先と soundboard-cable）へ。ラックの後で録音・演奏の記録・耳コピと採譜・ビジュアライザに分かれる。ライブラリと設定は Google Drive に同期し、iPhone でも聴ける。</desc>
 <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${c.accent}"/></marker></defs>
 ${out.join('\n')}
 </svg>

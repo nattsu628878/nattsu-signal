@@ -1,9 +1,10 @@
-"""soundboard の窓の画像を、アプリの撮影（tools/mac.sh snapshot の PNG、ダークモード）から作る。
+"""soundboard の窓のコラージュを、アプリの撮影（tools/mac.sh snapshot の PNG、ダークモード）から作る。
 
     python3 scripts/soundboard-windows.py <soundboard>/build/snapshot
 
-- src/assets/opus/soundboard-windows/*.webp   全体像の図（soundboard-overview.mjs）に入れる窓
-- src/assets/opus/soundboard-collage.webp      カードとページ冒頭の画像（窓を詰めて並べたもの）
+- src/assets/opus/soundboard-collage.webp  カードとページ冒頭の画像（窓を詰めて並べたもの）
+
+iPhone の画面（phone-*-dark.png）は PWA を iPhone の大きさで、同じ架空のライブラリを返して撮ったもの。
 
 撮影は作り物のデータ（架空の曲名・名義・ジャケット）。窓の撮影では左の列が写らないので、
 曲の一覧は別に撮った左の列を重ね、エフェクトの窓とアナライザはカードの部分を切り出す。
@@ -16,10 +17,6 @@ from PIL import Image, ImageDraw
 
 src = Path(sys.argv[1])
 root = Path(__file__).resolve().parent.parent
-out = root / 'src/assets/opus/soundboard-windows'
-out.mkdir(parents=True, exist_ok=True)
-for old in out.glob('*.webp'):
-    old.unlink()
 
 
 def shot(name):
@@ -64,6 +61,10 @@ windows = {
     'scope': shot('analyzer-Oscilloscope').crop(card),
     'rack': shot('window').crop(card),
     'nowplaying-dots': shot('nowplaying-dots'),
+    # The iPhone app (the PWA, shot at an iPhone's size with the same made-up library).
+    'phone-list': shot('phone-list'),
+    'phone-sheet': shot('phone-sheet'),
+    'phone-study': shot('phone-study'),
 }
 
 
@@ -73,69 +74,109 @@ def save(image, path, width):
     print(path.name, width, height)
 
 
-# For the diagram: shown at about 300 px there, kept at twice that.
-for name in ['menubar', 'effects', 'songs', 'nowplaying', 'study', 'takes', 'key', 'chord', 'blocks', 'songinfo']:
-    save(windows[name], out / f'{name}.webp', 680 if windows[name].width > 680 else windows[name].width)
-
-
-# The collage: every window, in a shuffled order, in rows of one height that fill the width
-# exactly (a justified layout: no overlaps, even gaps). Of the shuffles tried, the one whose rows
-# come closest to the page's height is kept, and the little left over is cropped.
+# The collage. The main windows (the effects, the song list, the ear-copying window and the iPhone
+# app) are placed large in two bands; the rest fill the spaces left beside them, small, in rows
+# of one height that fill each space's width (no overlaps, even gaps). Of the shuffles tried,
+# the rows that come nearest each space's height are kept; the little left over is cropped.
 W, H, GAP, PAD = 2560, 1600, 16, 32
 BG = (24, 24, 26)
-# The MIDI window is left out: still, its notes read as bare lines.
-items = [(name, im) for name, im in windows.items() if name != 'midi']
-
-
-def heights_of(groups):
-    return [(W - 2 * PAD - GAP * (len(g) - 1)) / sum(im.width / im.height for _, im in g) for g in groups]
-
-
-# Five rows of uneven length: a row with fewer windows stands taller. Every split of every
-# shuffle tried is scored by how near it fills the height and how even the rows stay.
-ROWS = 5
-best = None
-n = len(items)
-for seed in range(150):
-    order = items[:]
-    random.Random(seed).shuffle(order)
-    prefix = [0.0]
-    for _, im in order:
-        prefix.append(prefix[-1] + im.width / im.height)
-    for inner in combinations(range(3, n - 2), ROWS - 1):
-        cuts = list(zip((0,) + inner, inner + (n,)))
-        if any(e - s < 3 for s, e in cuts):
-            continue
-        hs = [(W - 2 * PAD - GAP * (e - s - 1)) / (prefix[e] - prefix[s]) for s, e in cuts]
-        if min(hs) < 220 or max(hs) > 420:
-            continue
-        used = sum(hs) + GAP * (ROWS - 1) + 2 * PAD
-        score = abs(used - H) + 1.0 * (max(hs) - min(hs))
-        if best is None or score < best[0]:
-            best = (score, seed, [order[s:e] for s, e in cuts], hs)
-
-_, seed, groups, heights = best
-scale = (H - 2 * PAD - GAP * (len(groups) - 1)) / sum(heights)
+BAND = (H - 2 * PAD - GAP) / 2
 collage = Image.new('RGB', (W, H), BG)
-y = PAD
-for group, height in zip(groups, heights):
-    h = round(height * scale)
+draw = ImageDraw.Draw(collage)
+
+
+def place(im, x, y, w, h):
+    """Fill w × h: scale to cover; crop the excess from the sides and the bottom (titles stay)."""
+    x, y, w, h = round(x), round(y), round(w), round(h)
+    k = max(w / im.width, h / im.height)
+    fitted = im.resize((max(w, round(im.width * k)), max(h, round(im.height * k))), Image.LANCZOS)
+    left = (fitted.width - w) // 2
+    tile = fitted.crop((left, 0, left + w, h))
+    mask = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=14, fill=255)
+    collage.paste(tile, (x, y), mask)
+    draw.rounded_rectangle((x, y, x + w - 1, y + h - 1), radius=14, outline=(58, 58, 62), width=2)
+
+
+def aspect(name):
+    return windows[name].width / windows[name].height
+
+
+# Two bands of one height; each band's main windows at full band height, left to right.
+bands = [['songs', ('phone-list', 'phone-sheet'), None], [None, 'effects', 'study']]
+spaces = []  # (x, y, w, h) left for the small windows
+for row, band in enumerate(bands):
+    y = PAD + row * (BAND + GAP)
+    widths = []
+    for entry in band:
+        if entry is None:
+            widths.append(None)
+        elif isinstance(entry, tuple):
+            widths.append(sum(BAND * aspect(n) for n in entry) + GAP * (len(entry) - 1))
+        else:
+            widths.append(BAND * aspect(entry))
+    spare = W - 2 * PAD - GAP * (len(band) - 1) - sum(w for w in widths if w)
     x = PAD
-    widths = [round(height * im.width / im.height) for _, im in group]
-    widths[-1] = W - PAD - x - GAP * (len(group) - 1) - sum(widths[:-1])
-    for (_, im), w in zip(group, widths):
-        # Fill w × h: scale to cover; crop the (small) excess from the sides and the bottom,
-        # so each window keeps its title row.
-        k = max(w / im.width, h / im.height)
-        fitted = im.resize((max(w, round(im.width * k)), max(h, round(im.height * k))), Image.LANCZOS)
-        left, top = (fitted.width - w) // 2, 0
-        tile = fitted.crop((left, top, left + w, top + h))
-        mask = Image.new('L', (w, h), 0)
-        ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=14, fill=255)
-        collage.paste(tile, (x, y), mask)
-        ImageDraw.Draw(collage).rounded_rectangle((x, y, x + w - 1, y + h - 1), radius=14, outline=(58, 58, 62), width=2)
-        x += w + GAP
-    y += h + GAP
-print('collage seed', seed, 'rows', [len(g) for g in groups], 'scale', round(scale, 3))
+    for entry, w in zip(band, widths):
+        if entry is None:
+            spaces.append((x, y, spare, BAND))
+            x += spare + GAP
+            continue
+        for name in entry if isinstance(entry, tuple) else (entry,):
+            part = BAND * aspect(name)
+            place(windows[name], x, y, part, BAND)
+            x += part + GAP
+
+large = {'songs', 'phone-list', 'phone-sheet', 'effects', 'study'}
+pool = [name for name in windows if name not in large | {'midi', 'album', 'rack', 'nowplaying-dots', 'smooth', 'level'}]
+
+
+def fill(space, pool, tries=20000):
+    """Rows of small windows filling `space`; returns the rows and the names used."""
+    x0, y0, w, h = space
+    best = None
+    for seed in range(tries):
+        rng = random.Random(seed)
+        order = pool[:]
+        rng.shuffle(order)
+        rows, used, total, i = [], 0, 0, 0
+        while total < h and i < len(order):
+            target = rng.uniform(150, 280)
+            row = []
+            while i < len(order) and (not row or sum(aspect(n) for n in row) * target < w - GAP * (len(row) - 1)):
+                row.append(order[i])
+                i += 1
+            height = (w - GAP * (len(row) - 1)) / sum(aspect(n) for n in row)
+            if height < 110 or height > 420:
+                break
+            rows.append((row, height))
+            total += height + GAP
+        total -= GAP
+        if not rows:
+            continue
+        score = abs(total - h) / h
+        if best is None or score < best[0]:
+            best = (score, rows)
+    _, rows = best
+    scale = (h - GAP * (len(rows) - 1)) / sum(height for _, height in rows)
+    y = y0
+    for row, height in rows:
+        rh = height * scale
+        x = x0
+        for name in row:
+            rw = height * aspect(name)
+            if name == row[-1]:
+                rw = x0 + w - x
+            place(windows[name], x, y, rw, rh)
+            x += rw + GAP
+        y += rh + GAP
+    return [n for row, _ in rows for n in row]
+
+
+for space in sorted(spaces, key=lambda s: s[2] * s[3], reverse=True):
+    taken = fill(space, pool)
+    pool = [n for n in pool if n not in taken]
+    print('space', [round(v) for v in space], taken)
+
 collage.resize((1600, 1000), Image.LANCZOS).save(root / 'src/assets/opus/soundboard-collage.webp', 'WEBP', quality=86, method=6)
 print('soundboard-collage.webp 1600 1000')

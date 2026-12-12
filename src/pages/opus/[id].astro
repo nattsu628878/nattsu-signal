@@ -13,19 +13,31 @@ interface Props {
 }
 
 const { entry } = Astro.props;
-const { title, description, image, imageAlt, link, linkLabel, draft } = entry.data;
+const { title, description, image, imageAlt, link, linkLabel, draft, fullBleed } = entry.data;
 const { Content } = await render(entry);
 const imageSrc = opusImageSrc(image);
 ---
 
 <OpusLayout title={title} id={entry.id} compact draft={draft}>
+  {fullBleed && (
+    <section class="bleed">
+      <img src={imageSrc} alt={imageAlt ?? `${title}の画面`} lang="ja" width="1600" height="1000" />
+      <div class="bleed-text container">
+        <h1>{title}</h1>
+        <p lang="ja">{description}</p>
+        {link && <a class="external" href={link}>{linkLabel ?? 'Open'} <span aria-hidden="true">↗</span></a>}
+      </div>
+    </section>
+  )}
   <article class="container">
-    <header>
-      <h1 class="section-title">{title}</h1>
-      <p class="summary" lang="ja">{description}</p>
-      {link && <a class="external" href={link}>{linkLabel ?? 'Open'} <span aria-hidden="true">↗</span></a>}
-    </header>
-    <img src={imageSrc} alt={imageAlt ?? `${title}の画面`} lang="ja" width="1280" height="800" />
+    {!fullBleed && (<>
+      <header>
+        <h1 class="section-title">{title}</h1>
+        <p class="summary" lang="ja">{description}</p>
+        {link && <a class="external" href={link}>{linkLabel ?? 'Open'} <span aria-hidden="true">↗</span></a>}
+      </header>
+      <img src={imageSrc} alt={imageAlt ?? `${title}の画面`} lang="ja" width="1280" height="800" />
+    </>)}
     {entry.body?.trim() && <div class="content" lang="ja"><Content /></div>}
   </article>
 </OpusLayout>
@@ -34,6 +46,62 @@ const imageSrc = opusImageSrc(image);
   article {
     max-width: 54rem;
     padding-bottom: var(--space-8);
+  }
+
+  /* The image across the whole screen (below the site header and the way back), darkened at
+     the bottom so the title over it reads. The collage's own background colour. */
+  .bleed {
+    position: relative;
+    height: calc(100svh - 7.5rem);
+    min-height: 26rem;
+    overflow: hidden;
+    background: rgb(24 24 26);
+  }
+
+  .bleed img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .bleed::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(24 24 26 / 0.94) 0%, rgb(24 24 26 / 0.7) 30%, rgb(24 24 26 / 0) 62%);
+  }
+
+  /* The title lines up with the way back and the article (both 54rem). */
+  .bleed-text {
+    position: absolute;
+    inset: auto 0 0;
+    max-width: 54rem;
+    z-index: 1;
+    padding-bottom: var(--space-8);
+    color: var(--bg-secondary);
+  }
+
+  .bleed-text h1 {
+    margin: 0 0 var(--space-3);
+    font-size: clamp(2.25rem, 6vw, 4rem);
+    line-height: 1.05;
+  }
+
+  .bleed-text p {
+    max-width: 40rem;
+    margin: 0;
+    line-height: 1.8;
+  }
+
+  .bleed-text .external {
+    color: var(--bg-secondary);
+  }
+
+  .bleed + article {
+    padding-top: var(--space-8);
   }
 
   .summary, .content > :global(:not(.diagram)) {

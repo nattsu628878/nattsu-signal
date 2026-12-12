@@ -14,6 +14,8 @@ const opus = defineCollection({
     linkLabel: z.string().optional(),
     image: z.union([z.string().startsWith('/'), image()]),
     imageAlt: z.string().optional(),
+    /** The page opens with the image across the whole screen, the title over it. */
+    fullBleed: z.boolean().default(false),
     date: z.coerce.date(),
     priority: z.number().int().default(1),
     featured: z.boolean().default(false),

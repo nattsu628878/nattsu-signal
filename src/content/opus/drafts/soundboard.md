@@ -4,14 +4,15 @@ slug: soundboard
 category: dev
 description: "Macの音や鍵盤の演奏にエフェクトをかけ、聴く・録る・配信するためのメニューバーアプリ。"
 image: "../../../assets/opus/soundboard-collage.webp"
-imageAlt: "soundboardの窓を敷き詰めた画像。エフェクトの窓、曲の一覧、再生中の画面、耳コピ・採譜の窓、鍵盤のビジュアライザ、アナライザなど。曲名や名義は架空のもの"
+imageAlt: "soundboardの窓を敷き詰めた画像。エフェクトの窓、曲の一覧、再生中の画面、耳コピ・採譜の窓、iPhoneの画面、鍵盤のビジュアライザ、アナライザなど。曲名や名義は架空のもの"
 date: 2026-11-20
 draft: true
+fullBleed: true
 ---
 
 <div class="diagram">
 
-![soundboardの全体像。入口（Macの音・鍵盤・曲のライブラリ）からエフェクトラックを通り、出口（今の出力先とsoundboard-cable）へ。ラックの後で録音・演奏の記録・耳コピと採譜・ビジュアライザに分かれる。下に実際の窓を並べている](../../../assets/opus/soundboard-overview.svg)
+![soundboardの全体像。入口（Macの音・鍵盤・曲のライブラリ）からエフェクトラックを通り、出口（今の出力先とsoundboard-cable）へ。ラックの後で録音・演奏の記録・耳コピと採譜・ビジュアライザに分かれる](../../../assets/opus/soundboard-overview.svg)
 
 </div>
 
