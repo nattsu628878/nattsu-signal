@@ -145,6 +145,11 @@ const imageSrc = opusImageSrc(image);
     border: 1px solid var(--border-color);
   }
 
+  /* A list keeps the same space below it as a paragraph does. */
+  .content :global(ul) {
+    margin-bottom: var(--space-6);
+  }
+
   .content :global(h2) {
     margin-block: var(--space-6) var(--space-2);
     font-size: 1.125rem;
