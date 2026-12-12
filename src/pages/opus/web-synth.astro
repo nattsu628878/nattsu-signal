@@ -1,12 +1,13 @@
 ---
 import { getEntry } from 'astro:content';
 import OpusLayout from '../../layouts/OpusLayout.astro';
+import { opusImageSrc } from '../../lib/opus';
 
 const entry = await getEntry('opus', 'web-synth');
 if (!entry) throw new Error('Missing Web Synth Opus entry.');
 
 const { title, description, image, link, linkLabel } = entry.data;
-const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
+const imageSrc = opusImageSrc(image);
 ---
 
 <OpusLayout title={title} id={entry.id}>
