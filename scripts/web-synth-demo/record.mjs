@@ -1,11 +1,13 @@
 import { chromium } from '/home/nattsu/dev/games/yuuhios/node_modules/playwright/index.mjs';
 import { spawn, execFileSync } from 'node:child_process';
-import { run } from './scenario.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 const [W, H] = [1920, 1080];
 const SCALE = 1.25; // CSS viewport 1536×864 rendered at 1920×1080
 const out = process.argv[2];
+// SCENARIO=loop.mjs AUDIO=0 for the silent background loop
+const { setup, run } = await import(`./${process.env.SCENARIO || 'scenario.mjs'}`);
+const audio = process.env.AUDIO !== '0';
 const profile = mkdtempSync(`${tmpdir()}/websynth-rec-`);
 mkdirSync(`${profile}/Default`);
 writeFileSync(`${profile}/Default/Preferences`, JSON.stringify({ translate: { enabled: false }, translate_blocked_languages: ['en', 'ja'] }));
@@ -30,11 +32,12 @@ for (let oy = 0; oy <= SH - H; oy++) for (let ox = 0; ox <= 8; ox++) {
 }
 const [, left, top] = best;
 console.log('page at', left, top, 'diff', best[0], page0.length, screen.length);
+const prepared = setup ? await setup(p) : undefined;
 const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-thread_queue_size', '1024', '-f', 'x11grab', '-framerate', '30', '-video_size', `${W}x${H}`, '-draw_mouse', '0', '-i', `${process.env.DISPLAY}+${left},${top}`,
-  '-thread_queue_size', '1024', '-f', 'pulse', '-i', 'websynth_rec.monitor',
-  '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  ...(audio ? ['-thread_queue_size', '1024', '-f', 'pulse', '-i', 'websynth_rec.monitor', '-c:a', 'aac', '-b:a', '192k'] : ['-an']),
+  '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', out], { stdio: ['pipe', 'inherit', 'inherit'] });
 await p.waitForTimeout(800);
-await run(p);
+await run(p, prepared);
 ff.stdin.write('q');
 await new Promise(r => ff.on('close', r));
 await ctx.close();
