@@ -5,7 +5,7 @@ import OpusLayout from '../../layouts/OpusLayout.astro';
 const entry = await getEntry('opus', 'web-synth');
 if (!entry) throw new Error('Missing Web Synth Opus entry.');
 
-const { title, image, link, linkLabel } = entry.data;
+const { title, description, image, link, linkLabel } = entry.data;
 const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
 ---
 
@@ -14,6 +14,7 @@ const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
     <div class="hero-grid">
       <header>
         <h1>{title}</h1>
+        <p class="summary" lang="ja">{description}</p>
         {link && <a class="try" href={link}>{linkLabel ?? 'Open'} <span aria-hidden="true">↗</span></a>}
       </header>
       <img src={imageSrc} width="1280" height="800" alt="モジュールとケーブルを並べたWeb Synthの画面" lang="ja" />
@@ -36,6 +37,13 @@ const imageSrc = `${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`;
     margin-bottom: var(--space-3);
     font-size: clamp(2rem, 5vw, 3.5rem);
     line-height: 1.1;
+  }
+
+  .summary {
+    max-width: var(--measure);
+    margin-bottom: var(--space-4);
+    line-height: 1.8;
+    overflow-wrap: anywhere;
   }
 
   .try {
