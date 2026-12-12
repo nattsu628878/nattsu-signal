@@ -13,7 +13,7 @@ import random
 from itertools import combinations
 import sys
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 src = Path(sys.argv[1])
 root = Path(__file__).resolve().parent.parent
@@ -34,45 +34,59 @@ def with_sidebar(list_name, panel_name):
     return songs
 
 
-card = (380, 220, 1820, 1190)  # an effect's card in the window (its left column draws blank)
+def effect_card(name):
+    """An effect's card cut from the window: what differs from the window's background, between
+    the meters and the player (the window's left column draws blank in a capture)."""
+    im = shot(name)
+    body = im.crop((300, 210, im.width, 1195))
+    background = Image.new('RGB', body.size, im.getpixel((100, 600)))
+    box = ImageChops.difference(body, background).convert('L').point(lambda v: 255 if v > 6 else 0).getbbox()
+    left, top, right, bottom = box
+    return body.crop((max(0, left - 20), max(0, top - 20), min(body.width, right + 20), min(body.height, bottom + 20)))
+
+
+def effects_window():
+    """The effects window whole: the effect list (shot apart) beside the window, its blank column cut."""
+    window = shot('window-geq')
+    side = shot('sidebar')
+    body = window.crop((270, 0, window.width, window.height))
+    whole = Image.new('RGB', (side.width + body.width, window.height), window.getpixel((100, 600)))
+    whole.paste(body, (side.width, 0))
+    whole.paste(side.crop((0, 0, side.width, window.height)), (0, 0))
+    return whole
+
+
+ANALYZERS = ['AMRadioSimulator', 'AnalogMeter', 'ChromaSpiral', 'Compressor', 'FiveBandFIRPEQ', 'FMRadioSimulator',
+             'GroupDelayEQ', 'GroupDelayPEQ', 'LevelMeter', 'Matrix', 'MultibandCompressor', 'NoteSpectrogram',
+             'Oscilloscope', 'PhaseSelectEQ', 'PitchMeter', 'PowerAmpSag', 'RhythmAnalyzer', 'SoundFontPlayer',
+             'Spectrogram', 'SpectrumAnalyzer', 'StereoMeter', 'SWRadioSimulator', 'TonalBalanceEQ',
+             'TVAudioSimulator', 'VinylSimulator']
 windows = {
-    'menubar': shot('popover-full'),
-    'effects': shot('window-geq').crop(card),
+    # Large
+    'effects': effects_window(),
     'songs': with_sidebar('songs', 'songs-panel'),
+    'study': shot('mini'),
+    'phone-sheet': shot('phone-sheet'),
+    'menubar': shot('popover-full'),
+    # Small
     'album': with_sidebar('songs-album', 'songs-album-panel'),
     'songinfo': shot('songinfo'),
-    'nowplaying': shot('nowplaying'),
     'nowplaying-car': shot('nowplaying-car'),
-    'study': shot('mini'),
     'takes': shot('takes'),
+    'record': shot('record'),
+    'songrow': shot('music'),
     'key': shot('key'),
     'particles': shot('particles'),
     'columns': shot('columns'),
-    'midi': shot('viz-midi'),
     'chord': shot('viz-chord'),
     'blocks': shot('viz-blocks'),
     'smooth': shot('viz-smooth'),
     'level': shot('viz-level'),
-    'spectrum': shot('analyzer-SpectrumAnalyzer').crop(card),
-    'meter': shot('analyzer-AnalogMeter').crop(card),
-    'pitch': shot('analyzer-PitchMeter').crop(card),
-    'chroma': shot('analyzer-ChromaSpiral').crop(card),
-    'spectrogram': shot('analyzer-Spectrogram').crop(card),
-    'scope': shot('analyzer-Oscilloscope').crop(card),
-    'rack': shot('window').crop(card),
-    'nowplaying-dots': shot('nowplaying-dots'),
-    # The iPhone app (the PWA, shot at an iPhone's size with the same made-up library).
     'phone-list': shot('phone-list'),
-    'phone-sheet': shot('phone-sheet'),
     'phone-study': shot('phone-study'),
+    **{f'fx-{n}': effect_card(f'analyzer-{n}') for n in ANALYZERS},
 }
-
-
-def save(image, path, width):
-    height = round(image.height * width / image.width)
-    image.resize((width, height), Image.LANCZOS).save(path, 'WEBP', quality=84, method=6)
-    print(path.name, width, height)
-
+icon = Image.open(src / 'appicon.png').convert('RGBA')
 
 # The collage. The main windows (the effects, the song list, the ear-copying window and the iPhone
 # app) are placed large in two bands; the rest fill the spaces left beside them, small, in rows
@@ -85,12 +99,13 @@ collage = Image.new('RGB', (W, H), BG)
 draw = ImageDraw.Draw(collage)
 
 
-def place(im, x, y, w, h):
-    """Fill w × h: scale to cover; crop the excess from the sides and the bottom (titles stay)."""
+def place(im, x, y, w, h, keep_left=False):
+    """Fill w × h: scale to cover; crop the excess from the sides (or the right only) and the
+    bottom, so titles and the left column stay."""
     x, y, w, h = round(x), round(y), round(w), round(h)
     k = max(w / im.width, h / im.height)
     fitted = im.resize((max(w, round(im.width * k)), max(h, round(im.height * k))), Image.LANCZOS)
-    left = (fitted.width - w) // 2
+    left = 0 if keep_left else (fitted.width - w) // 2
     tile = fitted.crop((left, 0, left + w, h))
     mask = Image.new('L', (w, h), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=14, fill=255)
@@ -102,33 +117,41 @@ def aspect(name):
     return windows[name].width / windows[name].height
 
 
-# Two bands of one height; each band's main windows at full band height, left to right.
-bands = [['songs', ('phone-list', 'phone-sheet'), None], [None, 'effects', 'study']]
-spaces = []  # (x, y, w, h) left for the small windows
-for row, band in enumerate(bands):
-    y = PAD + row * (BAND + GAP)
-    widths = []
-    for entry in band:
-        if entry is None:
-            widths.append(None)
-        elif isinstance(entry, tuple):
-            widths.append(sum(BAND * aspect(n) for n in entry) + GAP * (len(entry) - 1))
-        else:
-            widths.append(BAND * aspect(entry))
-    spare = W - 2 * PAD - GAP * (len(band) - 1) - sum(w for w in widths if w)
-    x = PAD
-    for entry, w in zip(band, widths):
-        if entry is None:
-            spaces.append((x, y, spare, BAND))
-            x += spare + GAP
-            continue
-        for name in entry if isinstance(entry, tuple) else (entry,):
-            part = BAND * aspect(name)
-            place(windows[name], x, y, part, BAND)
-            x += part + GAP
+# Three columns. Left: the song list over the ear-copying window. Right: the effects window
+# over the menu bar window and the iPhone's now-playing screen. Centre: the app icon, large.
+# Every space left over is filled with the small windows.
+X0, Y0, IW, IH = PAD, PAD, W - 2 * PAD, H - 2 * PAD
+LEFT, RIGHT = 950, 1000
+spaces = []
+# Left column
+songs_h = LEFT / aspect('songs')
+study_h = LEFT / aspect('study')
+place(windows['songs'], X0, Y0, LEFT, songs_h)
+place(windows['study'], X0, Y0 + IH - study_h, LEFT, study_h)
+spaces.append((X0, Y0 + songs_h + GAP, LEFT, IH - songs_h - study_h - 2 * GAP))
+# Right column
+rx = X0 + IW - RIGHT
+pair_h = (RIGHT - GAP) / (aspect('menubar') + aspect('phone-sheet'))
+place(windows['effects'], rx, Y0, RIGHT, IH - pair_h - GAP, keep_left=True)
+place(windows['menubar'], rx, Y0 + IH - pair_h, pair_h * aspect('menubar'), pair_h)
+place(windows['phone-sheet'], rx + pair_h * aspect('menubar') + GAP, Y0 + IH - pair_h, RIGHT - pair_h * aspect('menubar') - GAP, pair_h)
+# Centre column
+cx, cw = X0 + LEFT + GAP, IW - LEFT - RIGHT - 2 * GAP
+side = cw
+ix, iy = cx, Y0 + (IH - side) / 2
+# The icon's square drawn with an app icon's rounded corners, a little inside the column.
+inset = round(side * 0.06)
+size = round(side) - 2 * inset
+mark = icon.resize((size, size), Image.LANCZOS)
+corners = Image.new('L', (size, size), 0)
+ImageDraw.Draw(corners).rounded_rectangle((0, 0, size - 1, size - 1), radius=round(size * 0.225), fill=255)
+corners = ImageChops.multiply(corners, mark.getchannel('A'))
+collage.paste(mark.convert('RGB'), (round(ix) + inset, round(iy) + inset), corners)
+spaces.append((cx, Y0, cw, iy - GAP - Y0))
+spaces.append((cx, iy + side + GAP, cw, Y0 + IH - iy - side - GAP))
 
-large = {'songs', 'phone-list', 'phone-sheet', 'effects', 'study'}
-pool = [name for name in windows if name not in large | {'midi', 'album', 'rack', 'nowplaying-dots', 'smooth', 'level'}]
+large = {'songs', 'study', 'effects', 'menubar', 'phone-sheet'}
+pool = [name for name in windows if name not in large]
 
 
 def fill(space, pool, tries=20000):
@@ -141,13 +164,13 @@ def fill(space, pool, tries=20000):
         rng.shuffle(order)
         rows, used, total, i = [], 0, 0, 0
         while total < h and i < len(order):
-            target = rng.uniform(150, 280)
+            target = rng.uniform(120, 230)
             row = []
             while i < len(order) and (not row or sum(aspect(n) for n in row) * target < w - GAP * (len(row) - 1)):
                 row.append(order[i])
                 i += 1
             height = (w - GAP * (len(row) - 1)) / sum(aspect(n) for n in row)
-            if height < 110 or height > 420:
+            if height < 100 or height > 330:
                 break
             rows.append((row, height))
             total += height + GAP
