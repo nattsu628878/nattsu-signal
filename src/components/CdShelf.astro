@@ -20,7 +20,7 @@ const { items, label = 'CD shelf' } = Astro.props;
 
 <div class="cd-shelf-wrap">
   <div class="cd-shelf-stage">
-    <div class="cd-shelf" role="list" aria-label={label} data-cd-shelf>
+    <div class="cd-shelf is-entering" role="list" aria-label={label} data-cd-shelf>
       {items.map((item, index) => {
         const {
           title,
@@ -123,8 +123,17 @@ const { items, label = 'CD shelf' } = Astro.props;
       const slots = Array.from(shelf.querySelectorAll('[data-cd-slot]'));
       let activeSlot = null;
 
+      // 入場アニメーション完了後に is-entering を外し、ホバー解除時に再再生されないようにする
+      const finishEntering = () => shelf.classList.remove('is-entering');
+      const enterMs = 800 + Math.max(0, slots.length - 1) * 75;
+      const enterTimer = window.setTimeout(finishEntering, enterMs);
+
       const setActive = (next) => {
         if (activeSlot === next) return;
+        if (next !== null && shelf.classList.contains('is-entering')) {
+          window.clearTimeout(enterTimer);
+          finishEntering();
+        }
         shelf.classList.toggle('is-closing', next === null);
         if (activeSlot) activeSlot.classList.remove('is-active');
         activeSlot = next;
@@ -317,8 +326,11 @@ const { items, label = 'CD shelf' } = Astro.props;
     outline: none;
     perspective: 1100px;
     transition: width var(--cd-duration) var(--cd-ease);
-    animation: cd-slide-in 0.78s var(--cd-ease) calc(var(--cd-index, 0) * 75ms) backwards;
     z-index: 1;
+  }
+
+  .cd-shelf.is-entering .cd-slot {
+    animation: cd-slide-in 0.78s var(--cd-ease) calc(var(--cd-index, 0) * 75ms) backwards;
   }
 
   .cd-shelf.is-closing .cd-slot {
@@ -411,9 +423,12 @@ const { items, label = 'CD shelf' } = Astro.props;
     transform-style: preserve-3d;
     transform: translateZ(calc(var(--cd-size) / -2)) rotateY(var(--cd-rest-angle));
     transition: transform var(--cd-duration) var(--cd-ease);
-    animation: cd-turn-in 0.78s var(--cd-ease) calc(var(--cd-index, 0) * 75ms) backwards;
     will-change: transform;
     pointer-events: none;
+  }
+
+  .cd-shelf.is-entering .cd-case {
+    animation: cd-turn-in 0.78s var(--cd-ease) calc(var(--cd-index, 0) * 75ms) backwards;
   }
 
   .cd-shelf.is-closing .cd-case {
@@ -422,7 +437,6 @@ const { items, label = 'CD shelf' } = Astro.props;
 
   .cd-slot.is-active .cd-case,
   .cd-slot:focus-visible .cd-case {
-    animation: none;
     transform: translateY(-16px) translateZ(38px) rotateY(0deg);
   }
 
