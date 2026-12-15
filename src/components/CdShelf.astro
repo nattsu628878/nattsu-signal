@@ -26,26 +26,24 @@ const { items } = Astro.props;
           style={`--cd-index: ${index};`}
           aria-label={title}
         >
-          <span class="cd-enter" aria-hidden="true">
-            <span class="cd-shadow"></span>
-            <span class="cd-case">
-              <span class="cd-face cd-front">
-                <img src={imageSrc} alt="" width="440" height="440" loading="lazy" />
-                <span class="cd-hinge"></span>
-                <span class="cd-sheen"></span>
-                <span class="cd-cover-title">
-                  <span class="cd-cover-title-text">{title}</span>
-                </span>
+          <span class="cd-shadow" aria-hidden="true"></span>
+          <span class="cd-case" aria-hidden="true">
+            <span class="cd-face cd-front">
+              <img src={imageSrc} alt="" width="440" height="440" loading="lazy" />
+              <span class="cd-hinge"></span>
+              <span class="cd-sheen"></span>
+              <span class="cd-cover-title">
+                <span class="cd-cover-title-text">{title}</span>
               </span>
-              <span class="cd-face cd-spine">
-                <span class="cd-spine-tab"></span>
-                <span class="cd-spine-title">{title}</span>
-              </span>
-              <span class="cd-face cd-right"></span>
-              <span class="cd-face cd-top"></span>
-              <span class="cd-face cd-bottom"></span>
-              <span class="cd-face cd-back"></span>
             </span>
+            <span class="cd-face cd-spine">
+              <span class="cd-spine-tab"></span>
+              <span class="cd-spine-title">{title}</span>
+            </span>
+            <span class="cd-face cd-right"></span>
+            <span class="cd-face cd-top"></span>
+            <span class="cd-face cd-bottom"></span>
+            <span class="cd-face cd-back"></span>
           </span>
         </a>
       );
@@ -175,6 +173,7 @@ const { items } = Astro.props;
     outline: none;
     perspective: 1100px;
     transition: width 0.34s var(--cd-ease);
+    animation: cd-slide-in 0.6s var(--cd-ease) calc(var(--cd-index, 0) * 65ms) backwards;
     z-index: 1;
   }
 
@@ -192,30 +191,14 @@ const { items } = Astro.props;
     box-shadow: 0 0 0 2px var(--cd-accent);
   }
 
-  /* 入場アニメーション用ラッパー（右から流れて棚に収まる） */
-  .cd-enter {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transform-style: preserve-3d;
-    pointer-events: none;
-    animation: cd-slide-in 0.62s var(--cd-ease) calc(var(--cd-index, 0) * 65ms) backwards;
-  }
-
   @keyframes cd-slide-in {
     0% {
       opacity: 0;
-      transform: translateX(180px) rotateY(-24deg);
-    }
-    70% {
-      opacity: 1;
+      transform: translateX(180px);
     }
     100% {
       opacity: 1;
-      transform: translateX(0) rotateY(0deg);
+      transform: translateX(0);
     }
   }
 
@@ -255,7 +238,7 @@ const { items } = Astro.props;
     height: var(--cd-size);
     flex: 0 0 auto;
     transform-style: preserve-3d;
-    transform: translateZ(calc(var(--cd-size) / -2 + var(--cd-half-depth))) rotateY(var(--cd-rest-angle));
+    transform: translateZ(calc(var(--cd-size) / -2)) rotateY(var(--cd-rest-angle));
     transition: transform 0.36s var(--cd-ease);
     will-change: transform;
     pointer-events: none;
@@ -478,7 +461,7 @@ const { items } = Astro.props;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cd-enter {
+    .cd-slot {
       animation: none !important;
     }
 
