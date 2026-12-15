@@ -11,9 +11,12 @@ export type Video = {
   title: string;
   url: string;
   date: string; // ISO
+  thumbnail?: string;
 };
 
 const CHANNEL_ID = 'UCYShN99VWKuNvO7cboaDmHQ';
+// 非公開のテスト配信など、サイトに掲載しない動画ID
+const EXCLUDED_VIDEO_IDS = new Set(['PCj1pFPB9HQ']);
 
 const TIMEOUT_MS = 15000;
 const RETRY_ATTEMPTS = 3;
@@ -25,9 +28,26 @@ const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
 // build always runs from the repo root, so resolve against that instead.
 const CACHE_PATH = join(process.cwd(), 'src/data/youtube-cache.json');
 
-/** 旧nattsu-galleryと同じく、まずmaxresを狙い、無ければhqへ落とす */
+/** 旧nattsu-galleryと同じく、まずmaxresを狙い、無ければsd→hqへ落とす */
 export const thumbnailUrl = (id: string) => `https://img.youtube.com/vi/${id}/maxresdefault.jpg`;
 export const thumbnailFallbackUrl = (id: string) => `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+
+async function resolveThumbnail(id: string, cached?: string): Promise<string> {
+  const candidates = [
+    `https://img.youtube.com/vi/${id}/maxresdefault.jpg`,
+    `https://img.youtube.com/vi/${id}/sddefault.jpg`,
+    `https://img.youtube.com/vi/${id}/hqdefault.jpg`,
+  ];
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(4000) });
+      if (res.ok) return url;
+    } catch {
+      // ネットワーク不可・タイムアウト時は次の候補またはキャッシュへ
+    }
+  }
+  return cached || thumbnailFallbackUrl(id);
+}
 
 function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -35,7 +55,8 @@ function wait(ms: number) {
 
 async function readCache(): Promise<Video[]> {
   try {
-    return JSON.parse(await readFile(CACHE_PATH, 'utf8'));
+    const raw: Video[] = JSON.parse(await readFile(CACHE_PATH, 'utf8'));
+    return raw.filter((v) => v.id && !EXCLUDED_VIDEO_IDS.has(v.id));
   } catch {
     return [];
   }
@@ -79,13 +100,16 @@ export async function getVideos(): Promise<Video[]> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
+  const cachedList = await readCache();
+  const cachedThumbs = new Map(cachedList.map((v) => [v.id, v.thumbnail]));
+
   try {
     const res = await fetchFeed(controller.signal);
 
     const parser = new XMLParser({ ignoreAttributes: true });
     const feed = parser.parse(await res.text());
     const entries = feed?.feed?.entry;
-    const videos = !entries
+    const rawVideos = !entries
       ? []
       : (Array.isArray(entries) ? entries : [entries])
           .map((entry: any) => {
@@ -97,8 +121,15 @@ export async function getVideos(): Promise<Video[]> {
               date: new Date(entry.published).toISOString(),
             };
           })
-          .filter((v) => v.id)
+          .filter((v) => v.id && !EXCLUDED_VIDEO_IDS.has(v.id))
           .sort((a, b) => b.date.localeCompare(a.date));
+
+    const videos: Video[] = await Promise.all(
+      rawVideos.map(async (v) => ({
+        ...v,
+        thumbnail: await resolveThumbnail(v.id, cachedThumbs.get(v.id)),
+      }))
+    );
 
     await writeCache(videos);
     return videos;
@@ -107,7 +138,12 @@ export async function getVideos(): Promise<Video[]> {
     // キャッシュ）を代わりに使う——GitHub Actions側の一時的な取得失敗で、サイトから
     // YouTubeの投稿が丸ごと消えるのを防ぐ。
     console.warn('[videos] YouTubeの取得に失敗しました。直近のキャッシュを代わりに使います:', e);
-    return readCache();
+    return Promise.all(
+      cachedList.map(async (v) => ({
+        ...v,
+        thumbnail: v.thumbnail || (await resolveThumbnail(v.id)),
+      }))
+    );
   } finally {
     clearTimeout(timer);
   }

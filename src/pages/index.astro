@@ -1,16 +1,39 @@
 ---
-import { getOpusEntries } from '../lib/opus';
+import { getOpusEntries, opusImageSrc } from '../lib/opus';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import CdShelf from '../components/CdShelf.astro';
-import VideoGallery from '../components/VideoGallery.astro';
-import { getVideos } from '../lib/videos';
+import CdShelf, { type CdShelfItem } from '../components/CdShelf.astro';
+import { getVideos, thumbnailFallbackUrl, thumbnailUrl } from '../lib/videos';
 
 const opusUrl = `${import.meta.env.BASE_URL}opus/`;
-const [opusItems, videos] = await Promise.all([
+const [opusEntries, videos] = await Promise.all([
   getOpusEntries(),
   getVideos(),
 ]);
-opusItems.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+opusEntries.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const opusShelfItems: CdShelfItem[] = opusEntries.map((item, idx) => {
+  const out = Boolean(item.data.direct && item.data.link);
+  return {
+    id: item.id,
+    title: item.data.title,
+    href: out ? item.data.link! : `${import.meta.env.BASE_URL}opus/${item.id}/`,
+    imageSrc: opusImageSrc(item.data.cardImage ?? item.data.image),
+    accent: item.data.org === 'kzgrm' ? 'kzgrm' : 'nattsu',
+    code: `OP${String(idx + 1).padStart(2, '0')}`,
+    external: out,
+  };
+});
+
+const videoShelfItems: CdShelfItem[] = videos.map((video, idx) => ({
+  id: video.id,
+  title: video.title,
+  href: video.url,
+  imageSrc: video.thumbnail ?? thumbnailUrl(video.id),
+  fallbackImageSrc: thumbnailFallbackUrl(video.id),
+  accent: 'video',
+  code: `VD${String(idx + 1).padStart(2, '0')}`,
+  external: true,
+}));
 ---
 
 <BaseLayout title="Home" active="home">
@@ -18,18 +41,18 @@ opusItems.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
     <h1>natʇsu</h1>
     <p lang="ja">音楽、ソフトウェア、その他、</p>
   </div>
-  {opusItems.length > 0 && (
-    <section class="container featured" aria-labelledby="featured-heading">
+  {opusShelfItems.length > 0 && (
+    <section class="container shelf-section" aria-labelledby="featured-heading">
       <div class="section-header-row">
         <h2 class="section-title" id="featured-heading">Opus</h2>
         <a class="see-all" href={opusUrl} aria-label="View all Opus entries">
           View all <span class="arrow" aria-hidden="true">→</span>
         </a>
       </div>
-      <CdShelf items={opusItems} />
+      <CdShelf items={opusShelfItems} label="Opus CD shelf" />
     </section>
   )}
-  <section class="container" aria-labelledby="videos-heading">
+  <section class="container shelf-section" aria-labelledby="videos-heading">
     <div class="section-header-row">
       <h2 class="section-title" id="videos-heading">Videos</h2>
       <a
@@ -39,12 +62,23 @@ opusItems.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
         rel="noopener noreferrer">YouTube <span class="arrow">↗</span></a
       >
     </div>
-    <VideoGallery videos={videos} />
+    {videoShelfItems.length === 0 ? (
+      <p class="empty">Couldn't load videos.</p>
+    ) : (
+      <CdShelf items={videoShelfItems} label="Videos CD shelf" />
+    )}
   </section>
 </BaseLayout>
 
 <style>
-  .featured {
+  .shelf-section {
     margin-bottom: var(--space-8);
+  }
+
+  .empty {
+    padding: 1rem;
+    border: 1px solid var(--border-light);
+    background: var(--bg-panel);
+    color: var(--text-secondary);
   }
 </style>

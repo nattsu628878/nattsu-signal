@@ -1,121 +1,192 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import { opusImageSrc } from '../lib/opus';
-
-interface Props {
-  items: CollectionEntry<'opus'>[];
+export interface CdShelfItem {
+  id: string;
+  title: string;
+  href: string;
+  imageSrc: string;
+  fallbackImageSrc?: string;
+  accent?: 'nattsu' | 'kzgrm' | 'video';
+  code?: string;
+  external?: boolean;
 }
 
-const { items } = Astro.props;
+interface Props {
+  items: CdShelfItem[];
+  label?: string;
+}
+
+const { items, label = 'CD shelf' } = Astro.props;
 ---
 
 <div class="cd-shelf-wrap">
-  <div class="cd-shelf" role="list" aria-label="Opus CD shelf" data-cd-shelf>
-    {items.map((item, index) => {
-      const { title, image, cardImage, org = 'nattsu', link, direct = false } = item.data;
-      const out = Boolean(direct && link);
-      const href = out ? link! : `${import.meta.env.BASE_URL}opus/${item.id}/`;
-      const imageSrc = opusImageSrc(cardImage ?? image);
-      return (
-        <a
-          class:list={['cd-slot', { 'cd-slot--kzgrm': org === 'kzgrm' }]}
-          href={href}
-          role="listitem"
-          data-cd-slot
-          data-cd-index={index}
-          style={`--cd-index: ${index};`}
-          aria-label={title}
-        >
-          <span class="cd-shadow" aria-hidden="true"></span>
-          <span class="cd-case" aria-hidden="true">
-            <span class="cd-face cd-front">
-              <img src={imageSrc} alt="" width="440" height="440" loading="lazy" />
-              <span class="cd-hinge"></span>
-              <span class="cd-sheen"></span>
-              <span class="cd-cover-title">
-                <span class="cd-cover-title-text">{title}</span>
+  <div class="cd-shelf-stage">
+    <div class="cd-shelf" role="list" aria-label={label} data-cd-shelf>
+      {items.map((item, index) => {
+        const {
+          title,
+          href,
+          imageSrc,
+          fallbackImageSrc,
+          accent = 'nattsu',
+          code,
+          external = false,
+        } = item;
+        return (
+          <a
+            class:list={['cd-slot', `cd-slot--${accent}`]}
+            href={href}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener noreferrer' : undefined}
+            role="listitem"
+            data-cd-slot
+            data-cd-index={index}
+            style={`--cd-index: ${index};`}
+            aria-label={title}
+          >
+            <span class="cd-shadow" aria-hidden="true"></span>
+            <span class="cd-case" aria-hidden="true">
+              <span class="cd-face cd-front">
+                <span class="cd-tray-spine">
+                  <span class="cd-tray-ridges"></span>
+                </span>
+                <span class="cd-booklet">
+                  <img
+                    src={imageSrc}
+                    data-fallback={fallbackImageSrc}
+                    alt=""
+                    width="440"
+                    height="440"
+                    loading="lazy"
+                  />
+                  <span class="cd-cover-title">
+                    <span class="cd-cover-title-text">{title}</span>
+                  </span>
+                </span>
+                <span class="cd-jewel-tabs"></span>
+                <span class="cd-sheen"></span>
+                <span class="cd-jewel-frame"></span>
               </span>
+
+              <span class="cd-face cd-spine">
+                <span class="cd-spine-cap cd-spine-cap--top"></span>
+                <span class="cd-spine-inlay">
+                  <span class="cd-spine-tab"></span>
+                  {code && <span class="cd-spine-code">{code}</span>}
+                  <span class="cd-spine-title">{title}</span>
+                  <span class="cd-spine-mark"></span>
+                </span>
+                <span class="cd-spine-cap cd-spine-cap--bottom"></span>
+              </span>
+
+              <span class="cd-face cd-right"></span>
+              <span class="cd-face cd-top"></span>
+              <span class="cd-face cd-bottom"></span>
+              <span class="cd-face cd-back"></span>
             </span>
-            <span class="cd-face cd-spine">
-              <span class="cd-spine-tab"></span>
-              <span class="cd-spine-title">{title}</span>
-            </span>
-            <span class="cd-face cd-right"></span>
-            <span class="cd-face cd-top"></span>
-            <span class="cd-face cd-bottom"></span>
-            <span class="cd-face cd-back"></span>
-          </span>
-        </a>
-      );
-    })}
+          </a>
+        );
+      })}
+    </div>
+
+    <div class="cd-shelf-unit" aria-hidden="true">
+      <div class="cd-shelf-top"></div>
+      <div class="cd-shelf-front"></div>
+      <div class="cd-shelf-brackets">
+        <span class="cd-bracket"></span>
+        <span class="cd-bracket"></span>
+      </div>
+    </div>
   </div>
-  <div class="cd-shelf-ledge" aria-hidden="true"></div>
 </div>
 
 <script is:inline>
   (() => {
-    const shelf = document.querySelector('[data-cd-shelf]');
-    if (!shelf) return;
     const isTouchOnly = () => window.matchMedia('(hover: none)').matches;
-    const slots = Array.from(shelf.querySelectorAll('[data-cd-slot]'));
-    let activeSlot = null;
+    const controllers = (window.__cdShelfControllers ??= []);
 
-    const setActive = (next) => {
-      if (activeSlot === next) return;
-      shelf.classList.toggle('is-closing', next === null);
-      if (activeSlot) activeSlot.classList.remove('is-active');
-      activeSlot = next;
-      if (activeSlot) activeSlot.classList.add('is-active');
-    };
-
-    const hitSlotAt = (clientX, clientY) => {
-      for (const slot of slots) {
-        const r = slot.getBoundingClientRect();
-        if (clientX >= r.left && clientX < r.right && clientY >= r.top - 14 && clientY <= r.bottom) {
-          return slot;
-        }
-      }
-      return null;
-    };
-
-    // マウス操作: pointermove で各スロットの実座標から直接判定する。
-    // スロット間の隙間が 0、3Dケースは pointer-events: none のため、
-    // 左↔右へ連続移動しても抜けやガタつきが起きず、CD群の外へ出ると閉じる。
-    shelf.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'touch' || isTouchOnly()) return;
-      setActive(hitSlotAt(e.clientX, e.clientY));
+    // サムネイルのフォールバック（スクリプト実行前に404済みでも確実に差し替える）
+    document.querySelectorAll('[data-cd-shelf] img[data-fallback]').forEach((img) => {
+      if (img.dataset.fbBound === '1') return;
+      img.dataset.fbBound = '1';
+      const applyFallback = () => {
+        const fb = img.dataset.fallback;
+        if (fb && img.src !== fb) img.src = fb;
+      };
+      img.addEventListener('error', applyFallback);
+      if (img.complete && img.naturalWidth === 0) applyFallback();
     });
 
-    for (const slot of slots) {
-      slot.addEventListener('focus', () => setActive(slot));
-      slot.addEventListener('click', (e) => {
+    document.querySelectorAll('[data-cd-shelf]').forEach((shelf) => {
+      if (shelf.dataset.cdBound === '1') return;
+      shelf.dataset.cdBound = '1';
+
+      const slots = Array.from(shelf.querySelectorAll('[data-cd-slot]'));
+      let activeSlot = null;
+
+      const setActive = (next) => {
+        if (activeSlot === next) return;
+        shelf.classList.toggle('is-closing', next === null);
+        if (activeSlot) activeSlot.classList.remove('is-active');
+        activeSlot = next;
+        if (activeSlot) activeSlot.classList.add('is-active');
+      };
+
+      const hitSlotAt = (clientX, clientY) => {
+        for (const slot of slots) {
+          const r = slot.getBoundingClientRect();
+          if (clientX >= r.left && clientX < r.right && clientY >= r.top - 14 && clientY <= r.bottom) {
+            return slot;
+          }
+        }
+        return null;
+      };
+
+      shelf.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch' || isTouchOnly()) return;
+        setActive(hitSlotAt(e.clientX, e.clientY));
+      });
+
+      shelf.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'touch' || isTouchOnly()) return;
+        setActive(null);
+      });
+
+      shelf.addEventListener('focusout', (e) => {
+        if (e.relatedTarget instanceof Node && shelf.contains(e.relatedTarget)) return;
+        setActive(null);
+      });
+
+      for (const slot of slots) {
+        slot.addEventListener('focus', () => setActive(slot));
+        slot.addEventListener('click', (e) => {
+          if (!isTouchOnly()) return;
+          if (slot.classList.contains('is-active')) return;
+          e.preventDefault();
+          for (const other of controllers) {
+            if (other.shelf !== shelf) other.setActive(null);
+          }
+          setActive(slot);
+        });
+      }
+
+      controllers.push({ shelf, setActive });
+    });
+
+    if (!window.__cdShelfGlobalBound) {
+      window.__cdShelfGlobalBound = true;
+      document.addEventListener('pointerleave', () => {
+        if (isTouchOnly()) return;
+        for (const c of controllers) c.setActive(null);
+      });
+
+      document.addEventListener('click', (e) => {
         if (!isTouchOnly()) return;
-        if (slot.classList.contains('is-active')) return;
-        e.preventDefault();
-        setActive(slot);
+        for (const c of controllers) {
+          if (e.target instanceof Node && c.shelf.contains(e.target)) continue;
+          c.setActive(null);
+        }
       });
     }
-
-    shelf.addEventListener('pointerleave', (e) => {
-      if (e.pointerType === 'touch' || isTouchOnly()) return;
-      setActive(null);
-    });
-
-    document.addEventListener('pointerleave', () => {
-      if (isTouchOnly()) return;
-      setActive(null);
-    });
-
-    shelf.addEventListener('focusout', (e) => {
-      if (e.relatedTarget instanceof Node && shelf.contains(e.relatedTarget)) return;
-      setActive(null);
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!isTouchOnly()) return;
-      if (e.target instanceof Node && shelf.contains(e.target)) return;
-      setActive(null);
-    });
   })();
 </script>
 
@@ -124,7 +195,7 @@ const { items } = Astro.props;
     --cd-size: 216px;
     --cd-depth: 28px;
     --cd-half-depth: calc(var(--cd-depth) / 2);
-    --cd-slot-w: 36px;
+    --cd-slot-w: 34px;
     --cd-slot-open-w: calc(var(--cd-size) + 28px);
     --cd-rest-angle: 90deg;
     --cd-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -133,39 +204,104 @@ const { items } = Astro.props;
 
     position: relative;
     padding-top: 0.25rem;
-    padding-bottom: 0.5rem;
+    padding-bottom: 1.15rem;
+  }
+
+  .cd-shelf-stage {
+    position: relative;
   }
 
   .cd-shelf {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: flex-end;
     justify-content: flex-start;
     gap: 0;
-    min-height: calc(var(--cd-size) + 32px);
-    padding: 1.5rem 1.5rem 0.4rem 1.5rem;
+    min-height: calc(var(--cd-size) + 28px);
+    padding: 1.5rem 1.75rem 0 1.75rem;
     overflow: visible;
   }
 
-  /* 棚板 */
-  .cd-shelf-ledge {
+  /* ── 立体的な木製シェルフ（天板＋前面木口＋棚受け＋落ち影） ── */
+  .cd-shelf-unit {
     position: relative;
-    z-index: 0;
-    margin-top: 0;
-    height: 10px;
-    background: linear-gradient(
-      to bottom,
-      #e6e8ea 0%,
-      #d7dbdf 45%,
-      #c6cbd1 100%
-    );
-    border-top: 1px solid rgba(255, 255, 255, 0.85);
-    border-bottom: 1px solid var(--border-color);
-    border-radius: 2px;
-    box-shadow:
-      0 8px 16px -10px rgba(0, 0, 0, 0.28),
-      0 2px 4px -2px rgba(0, 0, 0, 0.12);
+    z-index: 1;
+    margin-top: -16px;
+    pointer-events: none;
   }
 
+  /* 奥行きのある天板（CDが乗る面・水平木目） */
+  .cd-shelf-top {
+    height: 22px;
+    margin: 0 6px;
+    transform-origin: bottom center;
+    background:
+      linear-gradient(
+        to bottom,
+        rgba(24, 20, 16, 0.36) 0%,
+        rgba(24, 20, 16, 0.12) 45%,
+        rgba(255, 252, 246, 0.12) 100%
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.025) 0px,
+        rgba(255, 255, 255, 0.025) 1px,
+        rgba(0, 0, 0, 0.03) 1px,
+        rgba(0, 0, 0, 0.03) 4px
+      ),
+      linear-gradient(90deg, #685f56 0%, #7d7368 28%, #71675d 62%, #81776c 85%, #6a6157 100%);
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
+    border-top: 1px solid rgba(40, 34, 28, 0.35);
+  }
+
+  /* 前面の厚み（木口パネル） */
+  .cd-shelf-front {
+    position: relative;
+    height: 16px;
+    margin: 0 6px;
+    border-radius: 1px 1px 2px 2px;
+    background:
+      linear-gradient(
+        to bottom,
+        rgba(255, 252, 245, 0.28) 0%,
+        rgba(255, 252, 245, 0.05) 14%,
+        transparent 35%,
+        rgba(18, 15, 12, 0.28) 100%
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.03) 0px,
+        rgba(255, 255, 255, 0.03) 2px,
+        rgba(0, 0, 0, 0.04) 2px,
+        rgba(0, 0, 0, 0.04) 5px
+      ),
+      linear-gradient(90deg, #564e46 0%, #685e54 32%, #5e554c 68%, #504840 100%);
+    border-top: 1px solid rgba(255, 250, 242, 0.34);
+    border-bottom: 1px solid #38322c;
+    box-shadow:
+      0 3px 6px -2px rgba(24, 20, 16, 0.34),
+      0 14px 24px -10px rgba(24, 20, 16, 0.32);
+  }
+
+  /* 左右の控えめなマットスチール棚受け */
+  .cd-shelf-brackets {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 38px;
+  }
+
+  .cd-bracket {
+    width: 14px;
+    height: 11px;
+    background: linear-gradient(to bottom, #343837 0%, #4d5351 60%, #3b403e 100%);
+    border-radius: 0 0 2px 2px;
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.45),
+      0 4px 8px -2px rgba(0, 0, 0, 0.25);
+  }
+
+  /* ── CD スロット ── */
   .cd-slot {
     --cd-accent: var(--accent);
 
@@ -181,7 +317,7 @@ const { items } = Astro.props;
     outline: none;
     perspective: 1100px;
     transition: width var(--cd-duration) var(--cd-ease);
-    animation: cd-slide-in 0.78s var(--cd-ease) calc(var(--cd-index, 0) * 85ms) backwards;
+    animation: cd-slide-in 0.78s var(--cd-ease) calc(var(--cd-index, 0) * 75ms) backwards;
     z-index: 1;
   }
 
@@ -191,6 +327,10 @@ const { items } = Astro.props;
 
   .cd-slot--kzgrm {
     --cd-accent: var(--kzgrm-accent);
+  }
+
+  .cd-slot--video {
+    --cd-accent: #7a6855;
   }
 
   .cd-slot.is-active,
@@ -229,21 +369,21 @@ const { items } = Astro.props;
     }
   }
 
-  /* 棚の上の接地影 */
+  /* 天板に落ちるCDの接地影 */
   .cd-shadow {
     position: absolute;
-    bottom: -6px;
+    bottom: -5px;
     left: 50%;
-    width: 28px;
-    height: 10px;
+    width: 30px;
+    height: 11px;
     transform: translateX(-50%);
     background: radial-gradient(
       ellipse at center,
-      rgba(20, 26, 23, 0.34) 0%,
-      rgba(20, 26, 23, 0.14) 55%,
-      transparent 75%
+      rgba(16, 14, 12, 0.52) 0%,
+      rgba(16, 14, 12, 0.22) 55%,
+      transparent 78%
     );
-    filter: blur(4px);
+    filter: blur(3px);
     transition:
       width var(--cd-duration) var(--cd-ease),
       opacity var(--cd-duration) var(--cd-ease),
@@ -257,12 +397,12 @@ const { items } = Astro.props;
 
   .cd-slot.is-active .cd-shadow,
   .cd-slot:focus-visible .cd-shadow {
-    width: calc(var(--cd-size) * 0.92);
-    opacity: 0.72;
-    transform: translateX(-50%) translateY(4px) scale(1.04);
+    width: calc(var(--cd-size) * 0.94);
+    opacity: 0.78;
+    transform: translateX(-50%) translateY(5px) scale(1.04);
   }
 
-  /* 3D CDケース本体 */
+  /* ── 3D CDジュエルケース本体 ── */
   .cd-case {
     position: relative;
     width: var(--cd-size);
@@ -271,7 +411,7 @@ const { items } = Astro.props;
     transform-style: preserve-3d;
     transform: translateZ(calc(var(--cd-size) / -2)) rotateY(var(--cd-rest-angle));
     transition: transform var(--cd-duration) var(--cd-ease);
-    animation: cd-turn-in 0.78s var(--cd-ease) calc(var(--cd-index, 0) * 85ms) backwards;
+    animation: cd-turn-in 0.78s var(--cd-ease) calc(var(--cd-index, 0) * 75ms) backwards;
     will-change: transform;
     pointer-events: none;
   }
@@ -283,7 +423,7 @@ const { items } = Astro.props;
   .cd-slot.is-active .cd-case,
   .cd-slot:focus-visible .cd-case {
     animation: none;
-    transform: translateY(-14px) translateZ(36px) rotateY(0deg);
+    transform: translateY(-16px) translateZ(38px) rotateY(0deg);
   }
 
   .cd-face {
@@ -291,20 +431,63 @@ const { items } = Astro.props;
     backface-visibility: hidden;
   }
 
-  /* 前面（正方形ジャケット） */
+  /* 前面（ジュエルケース＋ブックレット） */
   .cd-front {
     inset: 0;
     transform: translateZ(var(--cd-half-depth));
-    background: #1b201e;
+    background: #181c1a;
     border-radius: 2px;
     overflow: hidden;
+    display: flex;
     box-shadow:
-      inset 0 0 0 1px rgba(0, 0, 0, 0.16),
-      inset 0 1px 0 rgba(255, 255, 255, 0.28),
-      0 2px 6px rgba(0, 0, 0, 0.16);
+      0 8px 20px -6px rgba(0, 0, 0, 0.32),
+      0 2px 5px rgba(0, 0, 0, 0.22);
   }
 
-  .cd-front img {
+  /* 左端のクリアトレイ背部分（ギザギザのリブ溝） */
+  .cd-tray-spine {
+    position: relative;
+    width: 18px;
+    height: 100%;
+    flex: 0 0 18px;
+    background: linear-gradient(
+      to right,
+      #1b1f1d 0%,
+      #2a302d 28%,
+      #1e2321 68%,
+      #111413 100%
+    );
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      inset 1px 0 0 rgba(255, 255, 255, 0.28),
+      inset -2px 0 4px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+  }
+
+  .cd-tray-ridges {
+    position: absolute;
+    inset: 6px 3px 6px 4px;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.14) 0px,
+      rgba(255, 255, 255, 0.14) 1px,
+      rgba(0, 0, 0, 0.35) 1px,
+      rgba(0, 0, 0, 0.35) 3px
+    );
+    border-radius: 1px;
+  }
+
+  /* ブックレット（紙ジャケット面） */
+  .cd-booklet {
+    position: relative;
+    flex: 1 1 auto;
+    height: 100%;
+    overflow: hidden;
+    background: #1b201e;
+    box-shadow: inset 3px 0 6px -2px rgba(0, 0, 0, 0.45);
+  }
+
+  .cd-booklet img {
     display: block;
     width: 100%;
     height: 100%;
@@ -312,55 +495,16 @@ const { items } = Astro.props;
     object-position: center;
   }
 
-  /* ジュエルケース左端の透明ヒンジ溝 */
-  .cd-hinge {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 12px;
-    background: linear-gradient(
-      to right,
-      rgba(255, 255, 255, 0.28) 0%,
-      rgba(255, 255, 255, 0.08) 45%,
-      rgba(0, 0, 0, 0.28) 82%,
-      rgba(255, 255, 255, 0.16) 100%
-    );
-    border-right: 1px solid rgba(255, 255, 255, 0.16);
-    pointer-events: none;
-  }
-
-  /* ケース表面の微細な反射光 */
-  .cd-sheen {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      125deg,
-      rgba(255, 255, 255, 0.18) 0%,
-      rgba(255, 255, 255, 0.04) 36%,
-      transparent 52%,
-      rgba(0, 0, 0, 0.12) 100%
-    );
-    opacity: 0.7;
-    transition: opacity 0.35s var(--cd-ease);
-    pointer-events: none;
-  }
-
-  .cd-slot.is-active .cd-sheen,
-  .cd-slot:focus-visible .cd-sheen {
-    opacity: 0.38;
-  }
-
-  /* ジャケット下部のタイトル */
+  /* ジャケット下部のタイトル帯 */
   .cd-cover-title {
     position: absolute;
     inset-inline: 0;
     bottom: 0;
-    padding: 1.85rem 0.75rem 0.65rem 1.15rem;
+    padding: 2.1rem 0.7rem 0.65rem 0.75rem;
     background: linear-gradient(
       to top,
-      rgba(14, 18, 16, 0.88) 0%,
-      rgba(14, 18, 16, 0.56) 58%,
+      rgba(12, 15, 14, 0.9) 0%,
+      rgba(12, 15, 14, 0.58) 54%,
       transparent 100%
     );
     display: flex;
@@ -369,18 +513,66 @@ const { items } = Astro.props;
 
   .cd-cover-title-text {
     font-family: var(--font-mono);
-    font-size: 0.86rem;
+    font-size: 0.82rem;
     font-weight: 700;
     line-height: 1.25;
-    color: #f5f7f6;
+    color: #f4f6f5;
     letter-spacing: 0.01em;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  /* 背表紙（棚に並んでいるときに手前を向く面） */
+  /* 透明カバーのブックレット押さえ爪（上下2ヶ所） */
+  .cd-jewel-tabs {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.08)) 36% 2px / 20px 3px no-repeat,
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.08)) 78% 2px / 20px 3px no-repeat,
+      linear-gradient(to top, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.06)) 36% calc(100% - 2px) / 20px 3px no-repeat,
+      linear-gradient(to top, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.06)) 78% calc(100% - 2px) / 20px 3px no-repeat;
+  }
+
+  /* ポリカーボネート表面の鋭い斜めグレア */
+  .cd-sheen {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        118deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.08) 24%,
+        rgba(255, 255, 255, 0.16) 25.5%,
+        rgba(255, 255, 255, 0.02) 34%,
+        transparent 48%,
+        rgba(0, 0, 0, 0.14) 100%
+      );
+    opacity: 0.78;
+    transition: opacity 0.32s var(--cd-ease);
+    pointer-events: none;
+  }
+
+  .cd-slot.is-active .cd-sheen,
+  .cd-slot:focus-visible .cd-sheen {
+    opacity: 0.56;
+  }
+
+  /* ジュエルケース外周の二重ベベル枠 */
+  .cd-jewel-frame {
+    position: absolute;
+    inset: 0;
+    border-radius: 2px;
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.28),
+      inset 0 0 0 2px rgba(255, 255, 255, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.52);
+    pointer-events: none;
+  }
+
+  /* ── 背表紙（クリアプラスチック両縁＋紙インレイ） ── */
   .cd-spine {
     top: 0;
     left: 0;
@@ -389,44 +581,112 @@ const { items } = Astro.props;
     transform: translateX(calc(var(--cd-half-depth) * -1)) rotateY(-90deg);
     background: linear-gradient(
       to right,
-      #dfe3e1 0%,
-      #f6f7f6 28%,
-      #ffffff 65%,
-      #e2e6e4 100%
+      rgba(170, 178, 175, 0.92) 0%,
+      rgba(248, 250, 249, 0.96) 11%,
+      rgba(155, 163, 160, 0.75) 14%,
+      #eceee9 15%,
+      #f8f9f6 52%,
+      #e5e8e3 85%,
+      rgba(148, 156, 153, 0.78) 86%,
+      rgba(246, 248, 247, 0.95) 90%,
+      rgba(152, 160, 157, 0.95) 100%
     );
-    border: 1px solid #c5cbc8;
+    border-left: 1px solid rgba(90, 98, 95, 0.42);
+    border-right: 1px solid rgba(90, 98, 95, 0.42);
     border-radius: 1px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    padding: 0 0 10px;
-    gap: 8px;
     overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  }
+
+  /* クリアケース上下の成型キャップ */
+  .cd-spine-cap {
+    flex: 0 0 5px;
+    width: 100%;
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.75) 0%,
+      rgba(205, 212, 209, 0.85) 55%,
+      rgba(140, 148, 145, 0.6) 100%
+    );
+  }
+
+  .cd-spine-cap--top {
+    border-bottom: 1px solid rgba(110, 118, 115, 0.35);
+  }
+
+  .cd-spine-cap--bottom {
+    border-top: 1px solid rgba(110, 118, 115, 0.35);
+  }
+
+  /* 内側の紙インレイ */
+  .cd-spine-inlay {
+    flex: 1 1 auto;
+    margin: 0 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 7px;
+    gap: 5px;
+    overflow: hidden;
+    background: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.05) 0%,
+      rgba(255, 255, 255, 0.35) 30%,
+      rgba(255, 255, 255, 0.12) 72%,
+      rgba(0, 0, 0, 0.07) 100%
+    );
   }
 
   .cd-spine-tab {
     width: 100%;
-    height: 10px;
+    height: 11px;
     flex: 0 0 auto;
-    background: var(--cd-accent);
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.16) 0%,
+      transparent 40%,
+      rgba(0, 0, 0, 0.14) 100%
+    ), var(--cd-accent);
+  }
+
+  .cd-spine-code {
+    font-family: var(--font-mono);
+    font-size: 0.44rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    line-height: 1;
+    flex: 0 0 auto;
   }
 
   .cd-spine-title {
     writing-mode: vertical-rl;
     text-orientation: mixed;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     color: var(--text-primary);
     line-height: 1;
-    max-height: calc(var(--cd-size) - 28px);
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  /* 右側面（ケースの開き口） */
+  /* 下端のレーベル・規格風ミニマーク */
+  .cd-spine-mark {
+    width: 10px;
+    height: 4px;
+    flex: 0 0 auto;
+    border-top: 1px solid rgba(75, 85, 99, 0.45);
+    border-bottom: 1px solid rgba(75, 85, 99, 0.25);
+  }
+
+  /* ── 右側面（蓋＋トレイ＋銀ディスクのチラ見え） ── */
   .cd-right {
     top: 0;
     right: 0;
@@ -435,18 +695,21 @@ const { items } = Astro.props;
     transform: translateX(var(--cd-half-depth)) rotateY(90deg);
     background: linear-gradient(
       to right,
-      #c9cecc 0%,
-      #e4e7e6 22%,
-      #2a302d 30%,
-      #2a302d 44%,
-      #9ea5a2 50%,
-      #2a302d 56%,
-      #2a302d 72%,
-      #dde1df 82%,
-      #c2c7c5 100%
+      #cfd4d2 0%,
+      #eef1ef 14%,
+      #8b9290 20%,
+      #1f2422 24%,
+      #2b312e 42%,
+      #bfc6c3 48%,
+      #e6eae8 51%,
+      #232826 55%,
+      #2a302d 76%,
+      #8e9593 80%,
+      #e5e9e7 88%,
+      #bfc5c3 100%
     );
-    border-top: 1px solid rgba(255, 255, 255, 0.4);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+    border-top: 1px solid rgba(255, 255, 255, 0.5);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.25);
   }
 
   /* 上面 */
@@ -458,11 +721,14 @@ const { items } = Astro.props;
     transform: translateY(calc(var(--cd-half-depth) * -1)) rotateX(90deg);
     background: linear-gradient(
       to bottom,
-      #eef0ef 0%,
-      #d8dddb 65%,
-      #c7cdca 100%
+      #f2f4f3 0%,
+      #d8dddb 22%,
+      #2a302d 28%,
+      #343b38 72%,
+      #d8dddb 78%,
+      #c4cac7 100%
     );
-    border: 1px solid rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.12);
   }
 
   /* 底面 */
@@ -472,14 +738,14 @@ const { items } = Astro.props;
     width: var(--cd-size);
     height: var(--cd-depth);
     transform: translateY(var(--cd-half-depth)) rotateX(-90deg);
-    background: #b7bebc;
+    background: #8e9592;
   }
 
   /* 背面 */
   .cd-back {
     inset: 0;
     transform: rotateY(180deg) translateZ(var(--cd-half-depth));
-    background: #232826;
+    background: #1f2422;
     border-radius: 2px;
   }
 
@@ -489,11 +755,31 @@ const { items } = Astro.props;
       --cd-depth: 24px;
       --cd-slot-w: 28px;
       --cd-slot-open-w: calc(var(--cd-size) + 14px);
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+    }
+
+    .cd-shelf-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cd-shelf-stage {
+      width: max-content;
+      min-width: 100%;
     }
 
     .cd-shelf {
-      padding: 1.25rem 0.5rem 0.4rem 0.5rem;
-      gap: 0;
+      padding: 1.4rem 0.75rem 0 0.75rem;
+    }
+
+    .cd-shelf-brackets {
+      padding: 0 22px;
+    }
+
+    .cd-spine-code {
+      font-size: 0.38rem;
+      letter-spacing: 0;
     }
   }
 
