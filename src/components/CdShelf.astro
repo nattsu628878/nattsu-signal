@@ -81,11 +81,11 @@ const { items } = Astro.props;
 <style>
   .cd-shelf-wrap {
     --cd-size: 216px;
-    --cd-depth: 24px;
+    --cd-depth: 28px;
     --cd-half-depth: calc(var(--cd-depth) / 2);
-    --cd-slot-w: 88px;
-    --cd-slot-open-w: calc(var(--cd-size) + 48px);
-    --cd-rest-angle: 64deg;
+    --cd-slot-w: 32px;
+    --cd-slot-open-w: calc(var(--cd-size) + 28px);
+    --cd-rest-angle: 90deg;
     --cd-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
     position: relative;
@@ -97,13 +97,10 @@ const { items } = Astro.props;
     display: flex;
     align-items: flex-end;
     justify-content: flex-start;
-    gap: 12px;
-    min-height: calc(var(--cd-size) + 52px);
-    padding: 2.25rem 3rem 0.65rem 3.5rem;
-    perspective: 1100px;
-    perspective-origin: 50% 44%;
-    overflow-x: auto;
-    scrollbar-width: thin;
+    gap: 4px;
+    min-height: calc(var(--cd-size) + 32px);
+    padding: 1.5rem 1.5rem 0.4rem 1.5rem;
+    overflow: visible;
   }
 
   /* 棚板 */
@@ -139,7 +136,7 @@ const { items } = Astro.props;
     text-decoration: none;
     color: inherit;
     outline: none;
-    transform-style: preserve-3d;
+    perspective: 1100px;
     transition:
       width 0.38s var(--cd-ease),
       margin 0.38s var(--cd-ease);
@@ -164,10 +161,10 @@ const { items } = Astro.props;
   /* 棚の上の接地影 */
   .cd-shadow {
     position: absolute;
-    bottom: -8px;
+    bottom: -6px;
     left: 50%;
-    width: 64px;
-    height: 14px;
+    width: 28px;
+    height: 10px;
     transform: translateX(-50%);
     background: radial-gradient(
       ellipse at center,
@@ -198,7 +195,7 @@ const { items } = Astro.props;
     height: var(--cd-size);
     flex: 0 0 auto;
     transform-style: preserve-3d;
-    transform: translateX(12px) rotateY(var(--cd-rest-angle)) rotateX(1.5deg);
+    transform: translateZ(calc(var(--cd-size) / -2 + var(--cd-half-depth))) rotateY(var(--cd-rest-angle));
     transition: transform 0.42s var(--cd-ease);
     will-change: transform;
   }
@@ -206,7 +203,7 @@ const { items } = Astro.props;
   .cd-slot:hover .cd-case,
   .cd-slot:focus-visible .cd-case,
   .cd-slot.is-picked .cd-case {
-    transform: translateX(0) translateY(-14px) translateZ(34px) rotateY(0deg) rotateX(0deg);
+    transform: translateY(-14px) translateZ(36px) rotateY(0deg);
   }
 
   .cd-face {
@@ -409,15 +406,15 @@ const { items } = Astro.props;
 
   @media (max-width: 640px) {
     .cd-shelf-wrap {
-      --cd-size: 184px;
-      --cd-depth: 22px;
-      --cd-slot-w: 72px;
-      --cd-slot-open-w: calc(var(--cd-size) + 28px);
+      --cd-size: 164px;
+      --cd-depth: 24px;
+      --cd-slot-w: 26px;
+      --cd-slot-open-w: calc(var(--cd-size) + 14px);
     }
 
     .cd-shelf {
-      padding: 1.75rem 2rem 0.6rem 2.75rem;
-      gap: 10px;
+      padding: 1.25rem 0.5rem 0.4rem 0.5rem;
+      gap: 3px;
     }
   }
 

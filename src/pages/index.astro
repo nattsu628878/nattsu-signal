@@ -6,11 +6,11 @@ import VideoGallery from '../components/VideoGallery.astro';
 import { getVideos } from '../lib/videos';
 
 const opusUrl = `${import.meta.env.BASE_URL}opus/`;
-const [featured, videos] = await Promise.all([
-  getOpusEntries(({ data }) => data.featured),
+const [opusItems, videos] = await Promise.all([
+  getOpusEntries(),
   getVideos(),
 ]);
-featured.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+opusItems.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
 <BaseLayout title="Home" active="home">
@@ -18,7 +18,7 @@ featured.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
     <h1>natʇsu</h1>
     <p lang="ja">音楽、ソフトウェア、その他、</p>
   </div>
-  {featured.length > 0 && (
+  {opusItems.length > 0 && (
     <section class="container featured" aria-labelledby="featured-heading">
       <div class="section-header-row">
         <h2 class="section-title" id="featured-heading">Opus</h2>
@@ -26,7 +26,7 @@ featured.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
           View all <span class="arrow" aria-hidden="true">→</span>
         </a>
       </div>
-      <CdShelf items={featured} />
+      <CdShelf items={opusItems} />
     </section>
   )}
   <section class="container" aria-labelledby="videos-heading">
