@@ -62,6 +62,7 @@ const { items } = Astro.props;
 
     const setActive = (next) => {
       if (activeSlot === next) return;
+      shelf.classList.toggle('is-closing', next === null);
       if (activeSlot) activeSlot.classList.remove('is-active');
       activeSlot = next;
       if (activeSlot) activeSlot.classList.add('is-active');
@@ -70,7 +71,7 @@ const { items } = Astro.props;
     const hitSlotAt = (clientX, clientY) => {
       for (const slot of slots) {
         const r = slot.getBoundingClientRect();
-        if (clientX >= r.left && clientX < r.right && clientY >= r.top - 24 && clientY <= r.bottom + 12) {
+        if (clientX >= r.left && clientX < r.right && clientY >= r.top - 14 && clientY <= r.bottom) {
           return slot;
         }
       }
@@ -100,6 +101,11 @@ const { items } = Astro.props;
       setActive(null);
     });
 
+    document.addEventListener('pointerleave', () => {
+      if (isTouchOnly()) return;
+      setActive(null);
+    });
+
     shelf.addEventListener('focusout', (e) => {
       if (e.relatedTarget instanceof Node && shelf.contains(e.relatedTarget)) return;
       setActive(null);
@@ -122,6 +128,8 @@ const { items } = Astro.props;
     --cd-slot-open-w: calc(var(--cd-size) + 28px);
     --cd-rest-angle: 90deg;
     --cd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --cd-duration: 0.28s;
+    --cd-close-duration: 0.14s;
 
     position: relative;
     padding-top: 0.25rem;
@@ -172,9 +180,13 @@ const { items } = Astro.props;
     color: inherit;
     outline: none;
     perspective: 1100px;
-    transition: width 0.34s var(--cd-ease);
+    transition: width var(--cd-duration) var(--cd-ease);
     animation: cd-slide-in 0.78s var(--cd-ease) calc(var(--cd-index, 0) * 85ms) backwards;
     z-index: 1;
+  }
+
+  .cd-shelf.is-closing .cd-slot {
+    transition-duration: var(--cd-close-duration);
   }
 
   .cd-slot--kzgrm {
@@ -233,10 +245,14 @@ const { items } = Astro.props;
     );
     filter: blur(4px);
     transition:
-      width 0.34s var(--cd-ease),
-      opacity 0.34s var(--cd-ease),
-      transform 0.34s var(--cd-ease);
+      width var(--cd-duration) var(--cd-ease),
+      opacity var(--cd-duration) var(--cd-ease),
+      transform var(--cd-duration) var(--cd-ease);
     pointer-events: none;
+  }
+
+  .cd-shelf.is-closing .cd-shadow {
+    transition-duration: var(--cd-close-duration);
   }
 
   .cd-slot.is-active .cd-shadow,
@@ -254,10 +270,14 @@ const { items } = Astro.props;
     flex: 0 0 auto;
     transform-style: preserve-3d;
     transform: translateZ(calc(var(--cd-size) / -2)) rotateY(var(--cd-rest-angle));
-    transition: transform 0.36s var(--cd-ease);
+    transition: transform var(--cd-duration) var(--cd-ease);
     animation: cd-turn-in 0.78s var(--cd-ease) calc(var(--cd-index, 0) * 85ms) backwards;
     will-change: transform;
     pointer-events: none;
+  }
+
+  .cd-shelf.is-closing .cd-case {
+    transition-duration: var(--cd-close-duration);
   }
 
   .cd-slot.is-active .cd-case,
