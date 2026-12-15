@@ -10,8 +10,8 @@ const { items } = Astro.props;
 ---
 
 <div class="cd-shelf-wrap">
-  <div class="cd-shelf" role="list" aria-label="Featured Opus CD shelf">
-    {items.map((item) => {
+  <div class="cd-shelf" role="list" aria-label="Opus CD shelf" data-cd-shelf>
+    {items.map((item, index) => {
       const { title, image, cardImage, org = 'nattsu', link, direct = false } = item.data;
       const out = Boolean(direct && link);
       const href = out ? link! : `${import.meta.env.BASE_URL}opus/${item.id}/`;
@@ -22,26 +22,30 @@ const { items } = Astro.props;
           href={href}
           role="listitem"
           data-cd-slot
+          data-cd-index={index}
+          style={`--cd-index: ${index};`}
           aria-label={title}
         >
-          <span class="cd-shadow" aria-hidden="true"></span>
-          <span class="cd-case" aria-hidden="true">
-            <span class="cd-face cd-front">
-              <img src={imageSrc} alt="" width="440" height="440" loading="lazy" />
-              <span class="cd-hinge"></span>
-              <span class="cd-sheen"></span>
-              <span class="cd-cover-title">
-                <span class="cd-cover-title-text">{title}</span>
+          <span class="cd-enter" aria-hidden="true">
+            <span class="cd-shadow"></span>
+            <span class="cd-case">
+              <span class="cd-face cd-front">
+                <img src={imageSrc} alt="" width="440" height="440" loading="lazy" />
+                <span class="cd-hinge"></span>
+                <span class="cd-sheen"></span>
+                <span class="cd-cover-title">
+                  <span class="cd-cover-title-text">{title}</span>
+                </span>
               </span>
+              <span class="cd-face cd-spine">
+                <span class="cd-spine-tab"></span>
+                <span class="cd-spine-title">{title}</span>
+              </span>
+              <span class="cd-face cd-right"></span>
+              <span class="cd-face cd-top"></span>
+              <span class="cd-face cd-bottom"></span>
+              <span class="cd-face cd-back"></span>
             </span>
-            <span class="cd-face cd-spine">
-              <span class="cd-spine-tab"></span>
-              <span class="cd-spine-title">{title}</span>
-            </span>
-            <span class="cd-face cd-right"></span>
-            <span class="cd-face cd-top"></span>
-            <span class="cd-face cd-bottom"></span>
-            <span class="cd-face cd-back"></span>
           </span>
         </a>
       );
@@ -52,28 +56,61 @@ const { items } = Astro.props;
 
 <script is:inline>
   (() => {
-    const shelf = document.querySelector('.cd-shelf');
+    const shelf = document.querySelector('[data-cd-shelf]');
     if (!shelf) return;
     const isTouchOnly = () => window.matchMedia('(hover: none)').matches;
     const slots = Array.from(shelf.querySelectorAll('[data-cd-slot]'));
+    let activeSlot = null;
 
-    // タッチ端末では1回目のタップでCDを手前に引き出し、2回目でリンクを開く
+    const setActive = (next) => {
+      if (activeSlot === next) return;
+      if (activeSlot) activeSlot.classList.remove('is-active');
+      activeSlot = next;
+      if (activeSlot) activeSlot.classList.add('is-active');
+    };
+
+    const hitSlotAt = (clientX, clientY) => {
+      for (const slot of slots) {
+        const r = slot.getBoundingClientRect();
+        if (clientX >= r.left && clientX < r.right && clientY >= r.top - 24 && clientY <= r.bottom + 12) {
+          return slot;
+        }
+      }
+      return null;
+    };
+
+    // マウス操作: pointermove で各スロットの実座標から直接判定する。
+    // スロット間の隙間が 0、3Dケースは pointer-events: none のため、
+    // 左↔右へ連続移動しても抜けやガタつきが起きず、CD群の外へ出ると閉じる。
+    shelf.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || isTouchOnly()) return;
+      setActive(hitSlotAt(e.clientX, e.clientY));
+    });
+
     for (const slot of slots) {
+      slot.addEventListener('focus', () => setActive(slot));
       slot.addEventListener('click', (e) => {
         if (!isTouchOnly()) return;
-        if (slot.classList.contains('is-picked')) return;
+        if (slot.classList.contains('is-active')) return;
         e.preventDefault();
-        for (const other of slots) {
-          if (other !== slot) other.classList.remove('is-picked');
-        }
-        slot.classList.add('is-picked');
+        setActive(slot);
       });
     }
+
+    shelf.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'touch' || isTouchOnly()) return;
+      setActive(null);
+    });
+
+    shelf.addEventListener('focusout', (e) => {
+      if (e.relatedTarget instanceof Node && shelf.contains(e.relatedTarget)) return;
+      setActive(null);
+    });
 
     document.addEventListener('click', (e) => {
       if (!isTouchOnly()) return;
       if (e.target instanceof Node && shelf.contains(e.target)) return;
-      for (const slot of slots) slot.classList.remove('is-picked');
+      setActive(null);
     });
   })();
 </script>
@@ -83,7 +120,7 @@ const { items } = Astro.props;
     --cd-size: 216px;
     --cd-depth: 28px;
     --cd-half-depth: calc(var(--cd-depth) / 2);
-    --cd-slot-w: 32px;
+    --cd-slot-w: 36px;
     --cd-slot-open-w: calc(var(--cd-size) + 28px);
     --cd-rest-angle: 90deg;
     --cd-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -97,7 +134,7 @@ const { items } = Astro.props;
     display: flex;
     align-items: flex-end;
     justify-content: flex-start;
-    gap: 4px;
+    gap: 0;
     min-height: calc(var(--cd-size) + 32px);
     padding: 1.5rem 1.5rem 0.4rem 1.5rem;
     overflow: visible;
@@ -137,9 +174,7 @@ const { items } = Astro.props;
     color: inherit;
     outline: none;
     perspective: 1100px;
-    transition:
-      width 0.38s var(--cd-ease),
-      margin 0.38s var(--cd-ease);
+    transition: width 0.34s var(--cd-ease);
     z-index: 1;
   }
 
@@ -147,15 +182,41 @@ const { items } = Astro.props;
     --cd-accent: var(--kzgrm-accent);
   }
 
-  .cd-slot:hover,
-  .cd-slot:focus-visible,
-  .cd-slot.is-picked {
+  .cd-slot.is-active,
+  .cd-slot:focus-visible {
     width: var(--cd-slot-open-w);
     z-index: 20;
   }
 
   .cd-slot:focus-visible .cd-front {
     box-shadow: 0 0 0 2px var(--cd-accent);
+  }
+
+  /* 入場アニメーション用ラッパー（右から流れて棚に収まる） */
+  .cd-enter {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
+    pointer-events: none;
+    animation: cd-slide-in 0.62s var(--cd-ease) calc(var(--cd-index, 0) * 65ms) backwards;
+  }
+
+  @keyframes cd-slide-in {
+    0% {
+      opacity: 0;
+      transform: translateX(180px) rotateY(-24deg);
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0) rotateY(0deg);
+    }
   }
 
   /* 棚の上の接地影 */
@@ -174,15 +235,14 @@ const { items } = Astro.props;
     );
     filter: blur(4px);
     transition:
-      width 0.38s var(--cd-ease),
-      opacity 0.38s var(--cd-ease),
-      transform 0.38s var(--cd-ease);
+      width 0.34s var(--cd-ease),
+      opacity 0.34s var(--cd-ease),
+      transform 0.34s var(--cd-ease);
     pointer-events: none;
   }
 
-  .cd-slot:hover .cd-shadow,
-  .cd-slot:focus-visible .cd-shadow,
-  .cd-slot.is-picked .cd-shadow {
+  .cd-slot.is-active .cd-shadow,
+  .cd-slot:focus-visible .cd-shadow {
     width: calc(var(--cd-size) * 0.92);
     opacity: 0.72;
     transform: translateX(-50%) translateY(4px) scale(1.04);
@@ -196,13 +256,13 @@ const { items } = Astro.props;
     flex: 0 0 auto;
     transform-style: preserve-3d;
     transform: translateZ(calc(var(--cd-size) / -2 + var(--cd-half-depth))) rotateY(var(--cd-rest-angle));
-    transition: transform 0.42s var(--cd-ease);
+    transition: transform 0.36s var(--cd-ease);
     will-change: transform;
+    pointer-events: none;
   }
 
-  .cd-slot:hover .cd-case,
-  .cd-slot:focus-visible .cd-case,
-  .cd-slot.is-picked .cd-case {
+  .cd-slot.is-active .cd-case,
+  .cd-slot:focus-visible .cd-case {
     transform: translateY(-14px) translateZ(36px) rotateY(0deg);
   }
 
@@ -266,9 +326,8 @@ const { items } = Astro.props;
     pointer-events: none;
   }
 
-  .cd-slot:hover .cd-sheen,
-  .cd-slot:focus-visible .cd-sheen,
-  .cd-slot.is-picked .cd-sheen {
+  .cd-slot.is-active .cd-sheen,
+  .cd-slot:focus-visible .cd-sheen {
     opacity: 0.38;
   }
 
@@ -408,17 +467,21 @@ const { items } = Astro.props;
     .cd-shelf-wrap {
       --cd-size: 164px;
       --cd-depth: 24px;
-      --cd-slot-w: 26px;
+      --cd-slot-w: 28px;
       --cd-slot-open-w: calc(var(--cd-size) + 14px);
     }
 
     .cd-shelf {
       padding: 1.25rem 0.5rem 0.4rem 0.5rem;
-      gap: 3px;
+      gap: 0;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .cd-enter {
+      animation: none !important;
+    }
+
     .cd-slot,
     .cd-case,
     .cd-shadow,
