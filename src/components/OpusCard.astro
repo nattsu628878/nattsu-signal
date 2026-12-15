@@ -8,16 +8,17 @@ interface Props {
   category: 'dev' | 'music' | 'photo';
   description: string;
   image: CollectionEntry<'opus'>['data']['image'];
+  cardImage?: CollectionEntry<'opus'>['data']['cardImage'];
   org?: 'nattsu' | 'kzgrm';
   link?: string;
   linkLabel?: string;
   direct?: boolean;
 }
 
-const { id, title, category, description, image, org = 'nattsu', link, linkLabel, direct = false } = Astro.props;
+const { id, title, category, description, image, cardImage, org = 'nattsu', link, linkLabel, direct = false } = Astro.props;
 // A card marked direct opens the work itself (its link) rather than its page here.
 const out = direct && link;
-const imageSrc = opusImageSrc(image);
+const imageSrc = opusImageSrc(cardImage ?? image);
 ---
 
 <a

@@ -3,6 +3,7 @@ title: "YuuhiOS"
 category: dev
 description: "架空のOS「YuuhiOS」で動くゲームシリーズ。第一弾の「OSC.WAV」は、シンセのつまみを回して、お手本と同じ音を作るパズルです。"
 image: "../../assets/opus/yuuhios.png"
+cardImage: "../../assets/opus/yuuhios-boot.png"
 imageAlt: "OSC.WAVの最終ステージ SUNSET PAD。白い点線のお手本にオレンジの波形を重ね、下のラックで音を調整する。"
 date: 2026-12-16
 priority: 0
