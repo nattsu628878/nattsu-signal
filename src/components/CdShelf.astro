@@ -1,0 +1,432 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { opusImageSrc } from '../lib/opus';
+
+interface Props {
+  items: CollectionEntry<'opus'>[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="cd-shelf-wrap">
+  <div class="cd-shelf" role="list" aria-label="Featured Opus CD shelf">
+    {items.map((item) => {
+      const { title, image, cardImage, org = 'nattsu', link, direct = false } = item.data;
+      const out = Boolean(direct && link);
+      const href = out ? link! : `${import.meta.env.BASE_URL}opus/${item.id}/`;
+      const imageSrc = opusImageSrc(cardImage ?? image);
+      return (
+        <a
+          class:list={['cd-slot', { 'cd-slot--kzgrm': org === 'kzgrm' }]}
+          href={href}
+          role="listitem"
+          data-cd-slot
+          aria-label={title}
+        >
+          <span class="cd-shadow" aria-hidden="true"></span>
+          <span class="cd-case" aria-hidden="true">
+            <span class="cd-face cd-front">
+              <img src={imageSrc} alt="" width="440" height="440" loading="lazy" />
+              <span class="cd-hinge"></span>
+              <span class="cd-sheen"></span>
+              <span class="cd-cover-title">
+                <span class="cd-cover-title-text">{title}</span>
+              </span>
+            </span>
+            <span class="cd-face cd-spine">
+              <span class="cd-spine-tab"></span>
+              <span class="cd-spine-title">{title}</span>
+            </span>
+            <span class="cd-face cd-right"></span>
+            <span class="cd-face cd-top"></span>
+            <span class="cd-face cd-bottom"></span>
+            <span class="cd-face cd-back"></span>
+          </span>
+        </a>
+      );
+    })}
+  </div>
+  <div class="cd-shelf-ledge" aria-hidden="true"></div>
+</div>
+
+<script is:inline>
+  (() => {
+    const shelf = document.querySelector('.cd-shelf');
+    if (!shelf) return;
+    const isTouchOnly = () => window.matchMedia('(hover: none)').matches;
+    const slots = Array.from(shelf.querySelectorAll('[data-cd-slot]'));
+
+    // タッチ端末では1回目のタップでCDを手前に引き出し、2回目でリンクを開く
+    for (const slot of slots) {
+      slot.addEventListener('click', (e) => {
+        if (!isTouchOnly()) return;
+        if (slot.classList.contains('is-picked')) return;
+        e.preventDefault();
+        for (const other of slots) {
+          if (other !== slot) other.classList.remove('is-picked');
+        }
+        slot.classList.add('is-picked');
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!isTouchOnly()) return;
+      if (e.target instanceof Node && shelf.contains(e.target)) return;
+      for (const slot of slots) slot.classList.remove('is-picked');
+    });
+  })();
+</script>
+
+<style>
+  .cd-shelf-wrap {
+    --cd-size: 216px;
+    --cd-depth: 24px;
+    --cd-half-depth: calc(var(--cd-depth) / 2);
+    --cd-slot-w: 88px;
+    --cd-slot-open-w: calc(var(--cd-size) + 48px);
+    --cd-rest-angle: 64deg;
+    --cd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    position: relative;
+    padding-top: 0.25rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .cd-shelf {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: calc(var(--cd-size) + 52px);
+    padding: 2.25rem 3rem 0.65rem 3.5rem;
+    perspective: 1100px;
+    perspective-origin: 50% 44%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  /* 棚板 */
+  .cd-shelf-ledge {
+    position: relative;
+    z-index: 0;
+    margin-top: 0;
+    height: 10px;
+    background: linear-gradient(
+      to bottom,
+      #e6e8ea 0%,
+      #d7dbdf 45%,
+      #c6cbd1 100%
+    );
+    border-top: 1px solid rgba(255, 255, 255, 0.85);
+    border-bottom: 1px solid var(--border-color);
+    border-radius: 2px;
+    box-shadow:
+      0 8px 16px -10px rgba(0, 0, 0, 0.28),
+      0 2px 4px -2px rgba(0, 0, 0, 0.12);
+  }
+
+  .cd-slot {
+    --cd-accent: var(--accent);
+
+    position: relative;
+    flex: 0 0 auto;
+    width: var(--cd-slot-w);
+    height: var(--cd-size);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: inherit;
+    outline: none;
+    transform-style: preserve-3d;
+    transition:
+      width 0.38s var(--cd-ease),
+      margin 0.38s var(--cd-ease);
+    z-index: 1;
+  }
+
+  .cd-slot--kzgrm {
+    --cd-accent: var(--kzgrm-accent);
+  }
+
+  .cd-slot:hover,
+  .cd-slot:focus-visible,
+  .cd-slot.is-picked {
+    width: var(--cd-slot-open-w);
+    z-index: 20;
+  }
+
+  .cd-slot:focus-visible .cd-front {
+    box-shadow: 0 0 0 2px var(--cd-accent);
+  }
+
+  /* 棚の上の接地影 */
+  .cd-shadow {
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    width: 64px;
+    height: 14px;
+    transform: translateX(-50%);
+    background: radial-gradient(
+      ellipse at center,
+      rgba(20, 26, 23, 0.34) 0%,
+      rgba(20, 26, 23, 0.14) 55%,
+      transparent 75%
+    );
+    filter: blur(4px);
+    transition:
+      width 0.38s var(--cd-ease),
+      opacity 0.38s var(--cd-ease),
+      transform 0.38s var(--cd-ease);
+    pointer-events: none;
+  }
+
+  .cd-slot:hover .cd-shadow,
+  .cd-slot:focus-visible .cd-shadow,
+  .cd-slot.is-picked .cd-shadow {
+    width: calc(var(--cd-size) * 0.92);
+    opacity: 0.72;
+    transform: translateX(-50%) translateY(4px) scale(1.04);
+  }
+
+  /* 3D CDケース本体 */
+  .cd-case {
+    position: relative;
+    width: var(--cd-size);
+    height: var(--cd-size);
+    flex: 0 0 auto;
+    transform-style: preserve-3d;
+    transform: translateX(12px) rotateY(var(--cd-rest-angle)) rotateX(1.5deg);
+    transition: transform 0.42s var(--cd-ease);
+    will-change: transform;
+  }
+
+  .cd-slot:hover .cd-case,
+  .cd-slot:focus-visible .cd-case,
+  .cd-slot.is-picked .cd-case {
+    transform: translateX(0) translateY(-14px) translateZ(34px) rotateY(0deg) rotateX(0deg);
+  }
+
+  .cd-face {
+    position: absolute;
+    backface-visibility: hidden;
+  }
+
+  /* 前面（正方形ジャケット） */
+  .cd-front {
+    inset: 0;
+    transform: translateZ(var(--cd-half-depth));
+    background: #1b201e;
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 2px 6px rgba(0, 0, 0, 0.16);
+  }
+
+  .cd-front img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* ジュエルケース左端の透明ヒンジ溝 */
+  .cd-hinge {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 12px;
+    background: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(255, 255, 255, 0.08) 45%,
+      rgba(0, 0, 0, 0.28) 82%,
+      rgba(255, 255, 255, 0.16) 100%
+    );
+    border-right: 1px solid rgba(255, 255, 255, 0.16);
+    pointer-events: none;
+  }
+
+  /* ケース表面の微細な反射光 */
+  .cd-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.04) 36%,
+      transparent 52%,
+      rgba(0, 0, 0, 0.12) 100%
+    );
+    opacity: 0.7;
+    transition: opacity 0.35s var(--cd-ease);
+    pointer-events: none;
+  }
+
+  .cd-slot:hover .cd-sheen,
+  .cd-slot:focus-visible .cd-sheen,
+  .cd-slot.is-picked .cd-sheen {
+    opacity: 0.38;
+  }
+
+  /* ジャケット下部のタイトル */
+  .cd-cover-title {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 1.85rem 0.75rem 0.65rem 1.15rem;
+    background: linear-gradient(
+      to top,
+      rgba(14, 18, 16, 0.88) 0%,
+      rgba(14, 18, 16, 0.56) 58%,
+      transparent 100%
+    );
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .cd-cover-title-text {
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #f5f7f6;
+    letter-spacing: 0.01em;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 背表紙（棚に並んでいるときに手前を向く面） */
+  .cd-spine {
+    top: 0;
+    left: 0;
+    width: var(--cd-depth);
+    height: var(--cd-size);
+    transform: translateX(calc(var(--cd-half-depth) * -1)) rotateY(-90deg);
+    background: linear-gradient(
+      to right,
+      #dfe3e1 0%,
+      #f6f7f6 28%,
+      #ffffff 65%,
+      #e2e6e4 100%
+    );
+    border: 1px solid #c5cbc8;
+    border-radius: 1px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 10px;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .cd-spine-tab {
+    width: 100%;
+    height: 10px;
+    flex: 0 0 auto;
+    background: var(--cd-accent);
+  }
+
+  .cd-spine-title {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+    line-height: 1;
+    max-height: calc(var(--cd-size) - 28px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 右側面（ケースの開き口） */
+  .cd-right {
+    top: 0;
+    right: 0;
+    width: var(--cd-depth);
+    height: var(--cd-size);
+    transform: translateX(var(--cd-half-depth)) rotateY(90deg);
+    background: linear-gradient(
+      to right,
+      #c9cecc 0%,
+      #e4e7e6 22%,
+      #2a302d 30%,
+      #2a302d 44%,
+      #9ea5a2 50%,
+      #2a302d 56%,
+      #2a302d 72%,
+      #dde1df 82%,
+      #c2c7c5 100%
+    );
+    border-top: 1px solid rgba(255, 255, 255, 0.4);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+  }
+
+  /* 上面 */
+  .cd-top {
+    top: 0;
+    left: 0;
+    width: var(--cd-size);
+    height: var(--cd-depth);
+    transform: translateY(calc(var(--cd-half-depth) * -1)) rotateX(90deg);
+    background: linear-gradient(
+      to bottom,
+      #eef0ef 0%,
+      #d8dddb 65%,
+      #c7cdca 100%
+    );
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  /* 底面 */
+  .cd-bottom {
+    bottom: 0;
+    left: 0;
+    width: var(--cd-size);
+    height: var(--cd-depth);
+    transform: translateY(var(--cd-half-depth)) rotateX(-90deg);
+    background: #b7bebc;
+  }
+
+  /* 背面 */
+  .cd-back {
+    inset: 0;
+    transform: rotateY(180deg) translateZ(var(--cd-half-depth));
+    background: #232826;
+    border-radius: 2px;
+  }
+
+  @media (max-width: 640px) {
+    .cd-shelf-wrap {
+      --cd-size: 184px;
+      --cd-depth: 22px;
+      --cd-slot-w: 72px;
+      --cd-slot-open-w: calc(var(--cd-size) + 28px);
+    }
+
+    .cd-shelf {
+      padding: 1.75rem 2rem 0.6rem 2.75rem;
+      gap: 10px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cd-slot,
+    .cd-case,
+    .cd-shadow,
+    .cd-sheen {
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>

@@ -1,7 +1,7 @@
 ---
 import { getOpusEntries } from '../lib/opus';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import OpusCard from '../components/OpusCard.astro';
+import CdShelf from '../components/CdShelf.astro';
 import VideoGallery from '../components/VideoGallery.astro';
 import { getVideos } from '../lib/videos';
 
@@ -26,9 +26,7 @@ featured.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
           View all <span class="arrow" aria-hidden="true">→</span>
         </a>
       </div>
-      <div class="opus-grid">
-        {featured.map((item) => <OpusCard id={item.id} {...item.data} />)}
-      </div>
+      <CdShelf items={featured} />
     </section>
   )}
   <section class="container" aria-labelledby="videos-heading">
