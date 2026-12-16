@@ -4,7 +4,10 @@ category: dev
 description: "架空のOS「YuuhiOS」で動くゲームシリーズ。第一弾の「OSC.WAV」は、シンセのつまみを回して、お手本と同じ音を作るパズルです。"
 image: "../../assets/opus/yuuhios.png"
 cardImage: "../../assets/opus/yuuhios-boot.png"
-imageAlt: "OSC.WAVの最終ステージ SUNSET PAD。白い点線のお手本にオレンジの波形を重ね、下のラックで音を調整する。"
+imageAlt: "YuuhiOSの起動画面と第一弾OSC.WAVを紹介するループ動画。"
+fullBleed: true
+bleedVideo: "/opus/yuuhios-loop.mp4"
+bleedPoster: "/opus/yuuhios-loop.webp"
 date: 2026-12-16
 priority: 0
 link: "https://nattsu628878.github.io/nattsu-signal/yuuhios/osc-wav/?back=https://nattsu628878.github.io/nattsu-signal/opus/yuuhios/"

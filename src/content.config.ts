@@ -17,6 +17,9 @@ const opus = defineCollection({
     imageAlt: z.string().optional(),
     /** The page opens with the image across the whole screen, the title over it. */
     fullBleed: z.boolean().default(false),
+    /** Optional silent looping background video for a full-bleed page (path under public/). */
+    bleedVideo: z.string().startsWith('/').optional(),
+    bleedPoster: z.string().startsWith('/').optional(),
     date: z.coerce.date(),
     priority: z.number().int().default(1),
     featured: z.boolean().default(false),
