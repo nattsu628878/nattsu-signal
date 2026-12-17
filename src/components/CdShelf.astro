@@ -46,36 +46,29 @@ const { items, label = 'CD shelf' } = Astro.props;
             <span class="cd-shadow" aria-hidden="true"></span>
             <span class="cd-case" aria-hidden="true">
               <span class="cd-face cd-front">
-                <span class="cd-tray-spine">
-                  <span class="cd-tray-ridges"></span>
-                </span>
+                <span class="cd-tray-band"></span>
                 <span class="cd-booklet">
-                  <img
-                    src={imageSrc}
-                    data-fallback={fallbackImageSrc}
-                    alt=""
-                    width="440"
-                    height="440"
-                    loading="lazy"
-                  />
+                  <span class="cd-art">
+                    <img
+                      src={imageSrc}
+                      data-fallback={fallbackImageSrc}
+                      alt=""
+                      width="440"
+                      height="440"
+                      loading="lazy"
+                    />
+                  </span>
                   <span class="cd-cover-title">
                     <span class="cd-cover-title-text">{title}</span>
                   </span>
                 </span>
-                <span class="cd-jewel-tabs"></span>
-                <span class="cd-sheen"></span>
-                <span class="cd-jewel-frame"></span>
               </span>
 
               <span class="cd-face cd-spine">
-                <span class="cd-spine-cap cd-spine-cap--top"></span>
-                <span class="cd-spine-inlay">
-                  <span class="cd-spine-tab"></span>
-                  {code && <span class="cd-spine-code">{code}</span>}
-                  <span class="cd-spine-title">{title}</span>
-                  <span class="cd-spine-mark"></span>
-                </span>
-                <span class="cd-spine-cap cd-spine-cap--bottom"></span>
+                <span class="cd-spine-tab"></span>
+                {code && <span class="cd-spine-code">{code}</span>}
+                <span class="cd-spine-title">{title}</span>
+                <span class="cd-spine-mark"></span>
               </span>
 
               <span class="cd-face cd-right"></span>
@@ -91,6 +84,7 @@ const { items, label = 'CD shelf' } = Astro.props;
     <div class="cd-shelf-unit" aria-hidden="true">
       <div class="cd-shelf-top"></div>
       <div class="cd-shelf-front"></div>
+      <div class="cd-shelf-under"></div>
     </div>
   </div>
 </div>
@@ -197,19 +191,26 @@ const { items, label = 'CD shelf' } = Astro.props;
 
 <style>
   .cd-shelf-wrap {
-    --cd-size: 216px;
-    --cd-depth: 28px;
+    --cd-size: 212px;
+    --cd-depth: 26px;
     --cd-half-depth: calc(var(--cd-depth) / 2);
-    --cd-slot-w: 34px;
+    --cd-slot-w: 32px;
     --cd-slot-open-w: calc(var(--cd-size) + 28px);
     --cd-rest-angle: 90deg;
     --cd-ease: cubic-bezier(0.22, 1, 0.36, 1);
     --cd-duration: 0.28s;
     --cd-close-duration: 0.14s;
 
+    /* イラスト調の共通パレット（Canonトークン準拠・グラデーションなし） */
+    --cd-line: #6d7773;
+    --cd-surface: var(--bg-secondary);
+    --cd-surface-dim: #ecefed;
+    --cd-surface-side: #dfe4e2;
+    --cd-surface-dark: #cfd6d3;
+
     position: relative;
     padding-top: 0.25rem;
-    padding-bottom: 1.15rem;
+    padding-bottom: 1rem;
   }
 
   .cd-shelf-stage {
@@ -223,48 +224,40 @@ const { items, label = 'CD shelf' } = Astro.props;
     align-items: flex-end;
     justify-content: flex-start;
     gap: 0;
-    min-height: calc(var(--cd-size) + 28px);
-    padding: 1.5rem 1.75rem 0 1.75rem;
+    min-height: calc(var(--cd-size) + 26px);
+    padding: 1.5rem 1.5rem 0 1.5rem;
     overflow: visible;
   }
 
-  /* ── シンプルなフローティングシェルフ（天板＋薄い前面エッジ） ── */
+  /* ── フラットなイラスト調の棚（単色面＋細い線＋パキッとした影） ── */
   .cd-shelf-unit {
     position: relative;
     z-index: 1;
-    margin-top: -12px;
+    margin-top: -11px;
     pointer-events: none;
   }
 
-  /* 奥行きのある天板 */
   .cd-shelf-top {
-    height: 16px;
-    margin: 0 4px;
-    background: linear-gradient(
-      to bottom,
-      #e5e8e7 0%,
-      #f0f2f1 55%,
-      #f8f9f8 100%
-    );
-    clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 100%, 0 100%);
-    border-top: 1px solid rgba(148, 156, 153, 0.28);
+    height: 15px;
+    margin: 0 2px;
+    background: var(--cd-surface-dim);
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
+    border-top: 1px solid var(--border-color);
   }
 
-  /* 薄い前面エッジ */
   .cd-shelf-front {
-    height: 8px;
-    margin: 0 4px;
+    height: 9px;
+    margin: 0 2px;
+    background: var(--cd-surface);
+    border: 1.5px solid var(--cd-line);
+    border-radius: 1px;
+  }
+
+  .cd-shelf-under {
+    height: 4px;
+    margin: 0 6px;
+    background: rgba(51, 51, 51, 0.08);
     border-radius: 0 0 2px 2px;
-    background: linear-gradient(
-      to bottom,
-      #ffffff 0%,
-      #eef0ef 100%
-    );
-    border-top: 1px solid #ffffff;
-    border-bottom: 1px solid var(--border-color);
-    box-shadow:
-      0 2px 4px -2px rgba(0, 0, 0, 0.1),
-      0 10px 18px -12px rgba(0, 0, 0, 0.18);
   }
 
   /* ── CD スロット ── */
@@ -299,7 +292,7 @@ const { items, label = 'CD shelf' } = Astro.props;
   }
 
   .cd-slot--video {
-    --cd-accent: #7a6855;
+    --cd-accent: #7a837e;
   }
 
   .cd-slot.is-active,
@@ -309,7 +302,7 @@ const { items, label = 'CD shelf' } = Astro.props;
   }
 
   .cd-slot:focus-visible .cd-front {
-    box-shadow: 0 0 0 2px var(--cd-accent);
+    border-color: var(--cd-accent);
   }
 
   @keyframes cd-slide-in {
@@ -338,21 +331,16 @@ const { items, label = 'CD shelf' } = Astro.props;
     }
   }
 
-  /* 天板に落ちるCDの接地影 */
+  /* フラットな単色接地影（ぼかしなし） */
   .cd-shadow {
     position: absolute;
-    bottom: -5px;
+    bottom: -4px;
     left: 50%;
-    width: 30px;
-    height: 11px;
+    width: 24px;
+    height: 4px;
     transform: translateX(-50%);
-    background: radial-gradient(
-      ellipse at center,
-      rgba(16, 14, 12, 0.52) 0%,
-      rgba(16, 14, 12, 0.22) 55%,
-      transparent 78%
-    );
-    filter: blur(3px);
+    background: rgba(51, 51, 51, 0.14);
+    border-radius: 1px;
     transition:
       width var(--cd-duration) var(--cd-ease),
       opacity var(--cd-duration) var(--cd-ease),
@@ -366,12 +354,12 @@ const { items, label = 'CD shelf' } = Astro.props;
 
   .cd-slot.is-active .cd-shadow,
   .cd-slot:focus-visible .cd-shadow {
-    width: calc(var(--cd-size) * 0.94);
-    opacity: 0.78;
-    transform: translateX(-50%) translateY(5px) scale(1.04);
+    width: calc(var(--cd-size) * 0.92);
+    opacity: 0.75;
+    transform: translateX(-50%) translateY(3px);
   }
 
-  /* ── 3D CDジュエルケース本体 ── */
+  /* ── 3D CDケース本体（フラット・トゥーン調） ── */
   .cd-case {
     position: relative;
     width: var(--cd-size);
@@ -394,7 +382,7 @@ const { items, label = 'CD shelf' } = Astro.props;
 
   .cd-slot.is-active .cd-case,
   .cd-slot:focus-visible .cd-case {
-    transform: translateY(-16px) translateZ(38px) rotateY(0deg);
+    transform: translateY(-14px) translateZ(36px) rotateY(0deg);
   }
 
   .cd-face {
@@ -402,63 +390,45 @@ const { items, label = 'CD shelf' } = Astro.props;
     backface-visibility: hidden;
   }
 
-  /* 前面（ジュエルケース＋ブックレット） */
+  /* 前面（フラットな絵のジャケット） */
   .cd-front {
     inset: 0;
     transform: translateZ(var(--cd-half-depth));
-    background: #181c1a;
+    background: var(--cd-surface);
+    border: 1.5px solid var(--cd-line);
     border-radius: 2px;
     overflow: hidden;
     display: flex;
-    box-shadow:
-      0 8px 20px -6px rgba(0, 0, 0, 0.32),
-      0 2px 5px rgba(0, 0, 0, 0.22);
   }
 
-  /* 左端のクリアトレイ背部分（ギザギザのリブ溝） */
-  .cd-tray-spine {
-    position: relative;
-    width: 18px;
+  /* 左端の背ヒンジ帯（単色＋縦線1本） */
+  .cd-tray-band {
+    width: 14px;
     height: 100%;
-    flex: 0 0 18px;
-    background: linear-gradient(
-      to right,
-      #1b1f1d 0%,
-      #2a302d 28%,
-      #1e2321 68%,
-      #111413 100%
-    );
-    border-right: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow:
-      inset 1px 0 0 rgba(255, 255, 255, 0.28),
-      inset -2px 0 4px rgba(0, 0, 0, 0.55);
-    overflow: hidden;
+    flex: 0 0 14px;
+    background: var(--cd-surface-dim);
+    border-right: 1.5px solid var(--cd-line);
   }
 
-  .cd-tray-ridges {
-    position: absolute;
-    inset: 6px 3px 6px 4px;
-    background: repeating-linear-gradient(
-      to bottom,
-      rgba(255, 255, 255, 0.14) 0px,
-      rgba(255, 255, 255, 0.14) 1px,
-      rgba(0, 0, 0, 0.35) 1px,
-      rgba(0, 0, 0, 0.35) 3px
-    );
-    border-radius: 1px;
-  }
-
-  /* ブックレット（紙ジャケット面） */
+  /* ブックレット面（画像＋フラットな白タイトル帯） */
   .cd-booklet {
-    position: relative;
     flex: 1 1 auto;
     height: 100%;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
-    background: #1b201e;
-    box-shadow: inset 3px 0 6px -2px rgba(0, 0, 0, 0.45);
+    background: var(--cd-surface);
   }
 
-  .cd-booklet img {
+  .cd-art {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg-tertiary);
+  }
+
+  .cd-art img {
     display: block;
     width: 100%;
     height: 100%;
@@ -466,160 +436,51 @@ const { items, label = 'CD shelf' } = Astro.props;
     object-position: center;
   }
 
-  /* ジャケット下部のタイトル帯 */
   .cd-cover-title {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    padding: 2.1rem 0.7rem 0.65rem 0.75rem;
-    background: linear-gradient(
-      to top,
-      rgba(12, 15, 14, 0.9) 0%,
-      rgba(12, 15, 14, 0.58) 54%,
-      transparent 100%
-    );
+    flex: 0 0 auto;
+    padding: 0.45rem 0.6rem;
+    background: var(--cd-surface);
+    border-top: 1.5px solid var(--cd-line);
     display: flex;
-    align-items: flex-end;
+    align-items: center;
   }
 
   .cd-cover-title-text {
     font-family: var(--font-mono);
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     font-weight: 700;
-    line-height: 1.25;
-    color: #f4f6f5;
+    line-height: 1.2;
+    color: var(--text-primary);
     letter-spacing: 0.01em;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  /* 透明カバーのブックレット押さえ爪（上下2ヶ所） */
-  .cd-jewel-tabs {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.08)) 36% 2px / 20px 3px no-repeat,
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.08)) 78% 2px / 20px 3px no-repeat,
-      linear-gradient(to top, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.06)) 36% calc(100% - 2px) / 20px 3px no-repeat,
-      linear-gradient(to top, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.06)) 78% calc(100% - 2px) / 20px 3px no-repeat;
-  }
-
-  /* ポリカーボネート表面の鋭い斜めグレア */
-  .cd-sheen {
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(
-        118deg,
-        rgba(255, 255, 255, 0.24) 0%,
-        rgba(255, 255, 255, 0.08) 24%,
-        rgba(255, 255, 255, 0.16) 25.5%,
-        rgba(255, 255, 255, 0.02) 34%,
-        transparent 48%,
-        rgba(0, 0, 0, 0.14) 100%
-      );
-    opacity: 0.78;
-    transition: opacity 0.32s var(--cd-ease);
-    pointer-events: none;
-  }
-
-  .cd-slot.is-active .cd-sheen,
-  .cd-slot:focus-visible .cd-sheen {
-    opacity: 0.56;
-  }
-
-  /* ジュエルケース外周の二重ベベル枠 */
-  .cd-jewel-frame {
-    position: absolute;
-    inset: 0;
-    border-radius: 2px;
-    box-shadow:
-      inset 0 0 0 1px rgba(0, 0, 0, 0.28),
-      inset 0 0 0 2px rgba(255, 255, 255, 0.22),
-      inset 0 1px 0 rgba(255, 255, 255, 0.52);
-    pointer-events: none;
-  }
-
-  /* ── 背表紙（クリアプラスチック両縁＋紙インレイ） ── */
+  /* ── 背表紙（単色面＋くっきり輪郭線＋アクセント帯） ── */
   .cd-spine {
     top: 0;
     left: 0;
     width: var(--cd-depth);
     height: var(--cd-size);
     transform: translateX(calc(var(--cd-half-depth) * -1)) rotateY(-90deg);
-    background: linear-gradient(
-      to right,
-      rgba(170, 178, 175, 0.92) 0%,
-      rgba(248, 250, 249, 0.96) 11%,
-      rgba(155, 163, 160, 0.75) 14%,
-      #eceee9 15%,
-      #f8f9f6 52%,
-      #e5e8e3 85%,
-      rgba(148, 156, 153, 0.78) 86%,
-      rgba(246, 248, 247, 0.95) 90%,
-      rgba(152, 160, 157, 0.95) 100%
-    );
-    border-left: 1px solid rgba(90, 98, 95, 0.42);
-    border-right: 1px solid rgba(90, 98, 95, 0.42);
-    border-radius: 1px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-  }
-
-  /* クリアケース上下の成型キャップ */
-  .cd-spine-cap {
-    flex: 0 0 5px;
-    width: 100%;
-    background: linear-gradient(
-      to bottom,
-      rgba(255, 255, 255, 0.75) 0%,
-      rgba(205, 212, 209, 0.85) 55%,
-      rgba(140, 148, 145, 0.6) 100%
-    );
-  }
-
-  .cd-spine-cap--top {
-    border-bottom: 1px solid rgba(110, 118, 115, 0.35);
-  }
-
-  .cd-spine-cap--bottom {
-    border-top: 1px solid rgba(110, 118, 115, 0.35);
-  }
-
-  /* 内側の紙インレイ */
-  .cd-spine-inlay {
-    flex: 1 1 auto;
-    margin: 0 3px;
+    background: var(--cd-surface);
+    border: 1.5px solid var(--cd-line);
+    border-radius: 2px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 0 0 7px;
+    padding: 0 0 8px;
     gap: 5px;
     overflow: hidden;
-    background: linear-gradient(
-      to right,
-      rgba(0, 0, 0, 0.05) 0%,
-      rgba(255, 255, 255, 0.35) 30%,
-      rgba(255, 255, 255, 0.12) 72%,
-      rgba(0, 0, 0, 0.07) 100%
-    );
   }
 
   .cd-spine-tab {
     width: 100%;
-    height: 11px;
+    height: 12px;
     flex: 0 0 auto;
-    background: linear-gradient(
-      to bottom,
-      rgba(255, 255, 255, 0.16) 0%,
-      transparent 40%,
-      rgba(0, 0, 0, 0.14) 100%
-    ), var(--cd-accent);
+    background: var(--cd-accent);
+    border-bottom: 1.5px solid var(--cd-line);
   }
 
   .cd-spine-code {
@@ -648,75 +509,61 @@ const { items, label = 'CD shelf' } = Astro.props;
     white-space: nowrap;
   }
 
-  /* 下端のレーベル・規格風ミニマーク */
   .cd-spine-mark {
     width: 10px;
     height: 4px;
     flex: 0 0 auto;
-    border-top: 1px solid rgba(75, 85, 99, 0.45);
-    border-bottom: 1px solid rgba(75, 85, 99, 0.25);
+    border-top: 1px solid var(--cd-line);
+    border-bottom: 1px solid var(--border-color);
   }
 
-  /* ── 右側面（蓋＋トレイ＋銀ディスクのチラ見え） ── */
+  /* ── 右側面・上面・底面・背面（明度差だけのフラット面） ── */
   .cd-right {
     top: 0;
     right: 0;
     width: var(--cd-depth);
     height: var(--cd-size);
     transform: translateX(var(--cd-half-depth)) rotateY(90deg);
-    background: linear-gradient(
-      to right,
-      #cfd4d2 0%,
-      #eef1ef 14%,
-      #8b9290 20%,
-      #1f2422 24%,
-      #2b312e 42%,
-      #bfc6c3 48%,
-      #e6eae8 51%,
-      #232826 55%,
-      #2a302d 76%,
-      #8e9593 80%,
-      #e5e9e7 88%,
-      #bfc5c3 100%
-    );
-    border-top: 1px solid rgba(255, 255, 255, 0.5);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+    background: var(--cd-surface-side);
+    border: 1.5px solid var(--cd-line);
   }
 
-  /* 上面 */
+  .cd-right::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: var(--cd-line);
+    opacity: 0.45;
+  }
+
   .cd-top {
     top: 0;
     left: 0;
     width: var(--cd-size);
     height: var(--cd-depth);
     transform: translateY(calc(var(--cd-half-depth) * -1)) rotateX(90deg);
-    background: linear-gradient(
-      to bottom,
-      #f2f4f3 0%,
-      #d8dddb 22%,
-      #2a302d 28%,
-      #343b38 72%,
-      #d8dddb 78%,
-      #c4cac7 100%
-    );
-    border: 1px solid rgba(0, 0, 0, 0.12);
+    background: var(--cd-surface-dim);
+    border: 1.5px solid var(--cd-line);
   }
 
-  /* 底面 */
   .cd-bottom {
     bottom: 0;
     left: 0;
     width: var(--cd-size);
     height: var(--cd-depth);
     transform: translateY(var(--cd-half-depth)) rotateX(-90deg);
-    background: #8e9592;
+    background: var(--cd-surface-dark);
+    border: 1.5px solid var(--cd-line);
   }
 
-  /* 背面 */
   .cd-back {
     inset: 0;
     transform: rotateY(180deg) translateZ(var(--cd-half-depth));
-    background: #1f2422;
+    background: var(--cd-surface-dim);
+    border: 1.5px solid var(--cd-line);
     border-radius: 2px;
   }
 
@@ -758,8 +605,7 @@ const { items, label = 'CD shelf' } = Astro.props;
 
     .cd-slot,
     .cd-case,
-    .cd-shadow,
-    .cd-sheen {
+    .cd-shadow {
       transition-duration: 0.01ms !important;
     }
   }
