@@ -4,7 +4,7 @@ slug: soundprism
 category: dev
 description: "Logic Pro・Ableton Live に合わせて画面端へ現れ、波形やスペクトラムを常時映す常駐オーディオビジュアライザバー。"
 image: "../../../assets/opus/soundprism-collage.webp"
-imageAlt: "soundprism の画面を並べた画像。6 種の計器を並べたドックバー、テーマ・プリセット違い、soundboard ライブラリからのリファレンス曲選択パネル、メニューバー操作。曲名や名義は架空のもの"
+imageAlt: "soundprism の実画面を敷き詰めた画像。6 種のビジュアライザを並べたドックバー、DAW ダーク・Canon グリーン・ビビッドの 3 テーマ、M/S・ピッチ同期オシロ・スペクトログラム・LUFS・VU 表示など"
 date: 2026-12-23
 fullBleed: true
 featured: true
@@ -17,15 +17,15 @@ draft: true
 
 </div>
 
-## 6つの計器を並べる
+## 6つのビジュアライザ
 
 Spectrum・Waveform・Oscilloscope・Spectrogram・Stereometer・Loudness & Level の 6 系統を、画面の上端または下端に張り付く 1 本のドックバーへ自由に並べられます。見出しのドラッグで順番を入れ替え、境界のドラッグで幅比率やバーの高さを調整し、用途ごとの配置を名前付きプリセットとして保存できます。Spectrum や Spectrogram にカーソルを載せると、その位置の周波数・音名・レベルを読み取れます。
 
-## DAW に合わせて動き、収まる
+## DAWと同時起動
 
 Core Audio Process Tap を使い、マスターへプラグインを挿さずに Logic Pro や Ableton Live の出力音だけを直接取り込みます。DAW の起動と同時にバーが現れ、別アプリや仮想デスクトップへ移ると自動で休止し、DAW が開いているディスプレイと Space に静かに留まります。DAW の横幅にバーを揃えたうえで縦の重なりだけを自動調整し、macOS のウィンドウ角丸に沿ってバー側から逆 R で埋めることで、DAW の枠と一体に収まる見た目にしています。
 
-## soundboard とリファレンス比較する
+## soundboard連携
 
 兄弟アプリの [soundboard](../soundboard/) と連携し、ライブラリ内の曲や今鳴っている音から平均スペクトル曲線と統合 LUFS を計算して、DAW のスペクトラムへ目標線として重ねられます。`soundboard` の出力経路の状態を自動で読み取るため、DAW 停止中にリファレンス曲を流したときの A/B 切替でも、音が二重に重ならずに切り替わります。
 
