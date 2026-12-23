@@ -4,7 +4,7 @@ slug: soundprism
 category: dev
 description: "Logic Pro・Ableton Live に合わせて画面端へ現れ、波形やスペクトラムを常時映す常駐オーディオビジュアライザバー。"
 image: "../../../assets/opus/soundprism-collage.webp"
-imageAlt: "soundprism の実画面を敷き詰めた画像。6 種のビジュアライザを並べたドックバー、DAW ダーク・Canon グリーン・ビビッドの 3 テーマ、M/S・ピッチ同期オシロ・スペクトログラム・LUFS・VU 表示など"
+imageAlt: "soundprism の実画面を敷き詰めた画像。Spectrum・Loudness・Oscilloscope・Spectrogram・Waveform・Stereo の 6 計器と、それらを 1 本に並べたドックバー全体、中央にアプリアイコン"
 date: 2026-12-23
 fullBleed: true
 featured: true
