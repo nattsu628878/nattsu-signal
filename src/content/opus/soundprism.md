@@ -3,30 +3,29 @@ title: "soundprism"
 slug: soundprism
 category: dev
 description: "Logic Pro・Ableton Live と同時起動・自動スナップする常駐オーディオビジュアライザ。"
-image: "../../../assets/opus/soundprism-collage.webp"
+image: "../../assets/opus/soundprism-collage.webp"
 imageAlt: "soundprism の実画面を敷き詰めた画像。Spectrum・Loudness・Oscilloscope・Spectrogram・Waveform・Stereo の 6 計器と、それらを 1 本に並べたドックバー全体、中央にアプリアイコン"
 date: 2026-12-23
 fullBleed: true
 featured: true
-draft: true
 ---
 
 <div class="diagram">
 
-![soundprism の全体像。Logic Pro / Ableton Live・soundboard・Mac 全体の音を Core Audio Process Tap で取り込み、vDSP と Metal で Spectrum・Waveform・Oscilloscope・Spectrogram・Stereo・Loudness の 6 計器を 60fps で描画する。あわせて DAW ウィンドウの自動フィットと角丸の一体化、WAV クリップ保存、単一 JSON 設定を扱う](../../../assets/opus/soundprism-overview.svg)
+![soundprism の全体像。Logic Pro / Ableton Live・soundboard・Mac 全体の音を Core Audio Process Tap で取り込み、vDSP と Metal で Spectrum・Waveform・Oscilloscope・Spectrogram・Stereo・Loudness の 6 計器を 60fps で描画する。あわせて DAW ウィンドウの自動フィットと角丸の一体化、WAV クリップ保存、単一 JSON 設定を扱う](../../assets/opus/soundprism-overview.svg)
 
 </div>
 
 <div class="shots">
 <figure>
 
-![Ableton Live の上端に soundprism を配置した使用画面。バー下側の逆 R で Ableton Live の上端角丸と一体に収まる](../../../assets/opus/soundprism-ableton-top.webp)
+![Ableton Live の上端に soundprism を配置した使用画面。バー下側の逆 R で Ableton Live の上端角丸と一体に収まる](../../assets/opus/soundprism-ableton-top.webp)
 
 <figcaption>Ableton Live の上端に配置</figcaption>
 </figure>
 <figure>
 
-![Logic Pro の下端に soundprism を配置した使用画面。バー上側の逆 R で Logic Pro の下端角丸と一体に収まる](../../../assets/opus/soundprism-logic-bottom.webp)
+![Logic Pro の下端に soundprism を配置した使用画面。バー上側の逆 R で Logic Pro の下端角丸と一体に収まる](../../assets/opus/soundprism-logic-bottom.webp)
 
 <figcaption>Logic Pro の下端に配置</figcaption>
 </figure>
